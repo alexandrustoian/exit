@@ -50,6 +50,13 @@
               <span class="row-label">Ziua de salariu <small>ziua lunii în care primești banii</small></span>
               <span class="row-input"><input id="payday" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="ex. 10" /></span>
             </label>
+            <label class="row" id="paymonth-row">
+              <span class="row-label">În ziua de salariu primești banii pe</span>
+              <span class="row-input"><select id="paymonth">
+                <option value="next">luna trecută</option>
+                <option value="same">luna curentă</option>
+              </select></span>
+            </label>
             <label class="row" id="prev-row">
               <span class="row-label">Salariul pe luna trecută nu a fost încă plătit</span>
               <span class="switch"><input id="prevUnpaid" type="checkbox" /><span class="knob"></span></span>

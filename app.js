@@ -26,6 +26,7 @@ function load() {
     for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) if (s[id] != null) $(id).value = s[id];
     $('prevUnpaid').checked = !!s.prevUnpaid;
     $('under26').checked = !!s.under26;
+    if (s.paymonth === 'same' || s.paymonth === 'next') $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'direct' ? 'direct' : 'calc';
     state.unpaid = new Set(s.unpaid || []);
@@ -34,7 +35,7 @@ function load() {
 }
 function save() {
   try {
-    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked };
+    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, paymonth: $('paymonth').value };
     for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) s[id] = $(id).value;
     localStorage.setItem(STORE, JSON.stringify(s));
   } catch { /* stocarea poate lipsi (mod privat) */ }
@@ -149,6 +150,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     unpaid: [...state.unpaid],
     prevUnpaid: $('prevUnpaid').checked,
     payday: $('payday').value === '' ? null : Math.round(toNum($('payday').value)),
+    payMonth: $('paymonth').value,
   });
 
   // comutatorul urmează ziua de salariu, când e completată
@@ -157,11 +159,15 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('prev-row').classList.toggle('auto', r.prevAuto);
   if (r.prevAuto) sw.checked = r.prevOwed;
   const pmName = new Date(r.prevMonth.y, r.prevMonth.m, 1).toLocaleDateString('ro-RO', { month: 'long' });
-  $('payday-note').textContent = r.prevAuto
-    ? (r.prevOwed
-      ? `Pleci pe ${end.getDate()}, înainte de ziua de salariu (${r.paydayThisMonth}), deci salariul pe ${pmName} intră în lichidare.`
-      : `Pleci pe ${end.getDate()}, după ziua de salariu (${r.paydayThisMonth}), deci salariul pe ${pmName} l-ai primit deja.`)
-    : 'Dacă pleci înainte de ziua de salariu, banii pe luna trecută nu i-ai primit încă și intră în lichidare. Completează ziua și comutatorul se setează singur.';
+  const endMonthName = end.toLocaleDateString('ro-RO', { month: 'long' });
+  $('paymonth-row').hidden = !r.prevAuto;
+  $('payday-note').textContent = !r.prevAuto
+    ? 'Completează ziua de salariu și alege pe ce lună primești banii atunci. Comutatorul se setează singur.'
+    : r.sameMonth
+      ? `Primești salariul pe luna curentă, deci pe ${pmName} l-ai luat deja (pe ${r.paydayThisMonth} ${pmName}). Salariul pe ${endMonthName} intră în lichidare.`
+      : r.prevOwed
+        ? `Pleci pe ${end.getDate()}, înainte de ziua de salariu (${r.paydayThisMonth}), deci salariul pe ${pmName} nu l-ai primit încă și intră în lichidare.`
+        : `Pleci pe ${end.getDate()}, după ziua de salariu (${r.paydayThisMonth}), deci salariul pe ${pmName} l-ai primit deja.`;
 
   $('salary-hint').textContent = isGross
     ? `≈ ${lei.format(r.monthlyNet)} lei net pe lună`

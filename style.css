@@ -101,6 +101,11 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .row input[type='date'] { min-width: 140px; color: var(--blue); }
 .row input:focus { color: var(--blue); }
 .row input::placeholder { color: var(--label-3); }
+.row select {
+  border: 0; background: transparent; color: var(--blue); font-size: 17px; text-align: right; text-align-last: right;
+  padding: 6px 0; cursor: pointer; outline: none; max-width: 160px;
+}
+.row select option { color: var(--label); background: var(--bg-2); }
 .unit { color: var(--label-2); font-size: 15px; }
 .row:has(input:focus) { background: color-mix(in srgb, var(--blue) 6%, var(--bg-2)); }
 .footnote { margin: 7px 16px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }

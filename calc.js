@@ -154,6 +154,8 @@ export function grossFromNet(net, y, m, o = {}) {
  * @param {string[]} p.unpaid     zile libere neplătite din luna finală (chei YYYY-MM-DD)
  * @param {boolean} p.prevUnpaid  salariul pe luna anterioară nu a fost încă plătit (manual)
  * @param {number?} p.payday      ziua lunii în care se plătește salariul (1–31); dacă e dat, decide automat
+ * @param {'next'|'same'} p.payMonth  'next': în ziua de salariu primești banii pe luna anterioară (ex. pe 10);
+ *                                    'same': primești banii pe luna curentă (ex. pe 28)
  */
 export function compute(p) {
   const y = p.end.getFullYear(), m = p.end.getMonth();
@@ -188,7 +190,10 @@ export function compute(p) {
   const paydayValid = Number.isInteger(p.payday) && p.payday >= 1 && p.payday <= 31;
   const paydayThisMonth = paydayValid ? Math.min(p.payday, daysInMonth(y, m)) : null;
   const prevAuto = paydayValid;
-  const prevOwed = workedPrevMonth && (paydayValid ? p.end.getDate() < paydayThisMonth : !!p.prevUnpaid);
+  // Dacă salariul se plătește în aceeași lună, luna anterioară a fost plătită în ziua ei de salariu,
+  // deci înainte de plecare; salariul pe luna plecării intră oricum în lichidare.
+  const sameMonth = p.payMonth === 'same';
+  const prevOwed = workedPrevMonth && (paydayValid ? !sameMonth && p.end.getDate() < paydayThisMonth : !!p.prevUnpaid);
   let prevGross = 0, prevWorked = 0, prevWorkdays = 0, prevTaxes = null;
   if (prevOwed) {
     prevWorkdays = workdaysInMonth(py, pmm);
@@ -236,7 +241,7 @@ export function compute(p) {
   return {
     gross, monthlyNet: monthlyTaxes.net, monthlyTaxes, atMinWage, minWage: minWage(y, m),
     monthWorkdays, workedDays, unpaidDays, finalGross, finalMonthPay,
-    prevMonthPay, prevGross, prevTaxes, prevOwed, prevAuto, prevWorked, prevWorkdays, paydayThisMonth,
+    prevMonthPay, prevGross, prevTaxes, prevOwed, prevAuto, sameMonth, prevWorked, prevWorkdays, paydayThisMonth,
     prevMonth: { y: py, m: pmm },
     calendarDaysWorked, daysInYear, accruedExact, accrued,
     computedRemaining, remaining, useOverride,
