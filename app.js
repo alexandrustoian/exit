@@ -307,24 +307,25 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
 
 // ---------- PDF / printare ----------
 function buildPrintSummary() {
+  const dash = (x) => (!x || Number(x) === 0 ? '-' : x);
   const v = (id) => $(id).value;
   const isGross = state.salaryType === 'gross';
   const payMode = { next: 'luna trecută', same: 'luna curentă', period: 'perioada dintre salarii' }[v('paymonth')];
   const rows = [
     [isGross ? 'Salariu brut lunar' : 'Salariu net lunar', `${lei.format(toNum(v('net')) || 0)} lei`],
     ['Echivalent', $('salary-hint').textContent.replace('≈ ', '≈ ')],
-    ['Ziua de salariu', v('payday') ? `${v('payday')} (se plătește ${payMode})` : 'necompletată'],
+    ['Ziua de salariu', v('payday') ? `${v('payday')} (se plătește ${payMode})` : '-'],
     ['Salariul pe luna trecută restant', $('prevUnpaid').checked ? 'da' : '-'],
-    ['Persoane în întreținere', v('dependents') || '0'],
-    ['Copii înscriși la școală', v('kids') || '0'],
+    ['Persoane în întreținere', dash(v('dependents'))],
+    ['Copii înscriși la școală', dash(v('kids'))],
     ['Sub 26 de ani', $('under26').checked ? 'da' : '-'],
-    ['Data angajării', $('start-text').value || '—'],
-    ['Ultima zi de contract', $('end-text').value || '—'],
+    ['Data angajării', $('start-text').value || '-'],
+    ['Ultima zi de contract', $('end-text').value || '-'],
   ];
   if (state.leaveMode === 'direct') rows.push(['Zile de concediu rămase', v('remaining') || '0']);
   else rows.push(['Zile de concediu pe an', v('annual') || '0'], ['Zile luate în anul curent', v('taken') || '0'], ['Zile reportate din anii trecuți', v('carry') || '0']);
   const unpaid = [...state.unpaid].sort().map((k) => shortDate(parseDate(k)));
-  rows.push(['Zile libere neplătite marcate', unpaid.length ? unpaid.join(', ') : 'niciuna']);
+  rows.push(['Zile libere neplătite marcate', unpaid.length ? unpaid.join(', ') : '-']);
 
   const box = $('print-summary');
   box.textContent = '';
