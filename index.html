@@ -13,7 +13,7 @@
     <meta property="og:description" content="Cât primești la plecarea din firmă: salariul pe ultima lună și zilele de concediu neefectuate." />
     <meta property="og:locale" content="ro_RO" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Cpath d='M13 8H9.5A1.5 1.5 0 0 0 8 9.5v13A1.5 1.5 0 0 0 9.5 24H13M18 11l5 5-5 5M23 16H13' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="style.css?v=202612171424" />
+    <link rel="stylesheet" href="style.css?v=202612171426" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -112,10 +112,10 @@
           <!-- Concediu -->
           <p class="section-title">Concediu de odihnă</p>
           <div class="mode-picker" id="leave-mode" role="group" aria-label="Cum introduci zilele de concediu">
-            <button type="button" data-mode="calc" aria-pressed="true">Calculează-le</button>
-            <button type="button" data-mode="direct" aria-pressed="false">Știu câte am</button>
+            <button type="button" data-mode="direct" aria-pressed="true">Știu câte am</button>
+            <button type="button" data-mode="calc" aria-pressed="false">Calculează-le</button>
           </div>
-          <div class="group" id="leave-calc">
+          <div class="group" id="leave-calc" hidden>
             <label class="row">
               <span class="row-label">Zile de concediu pe an</span>
               <span class="row-input"><input id="annual" type="number" inputmode="numeric" min="0" max="60" step="1" value="21" /><span class="unit">zile</span></span>
@@ -129,7 +129,7 @@
               <span class="row-input"><input id="carry" type="number" inputmode="numeric" min="0" step="1" value="0" /><span class="unit">zile</span></span>
             </label>
           </div>
-          <div class="group" id="leave-direct" hidden>
+          <div class="group" id="leave-direct">
             <label class="row">
               <span class="row-label">Zile de concediu rămase neluate</span>
               <span class="row-input"><input id="remaining" type="number" inputmode="numeric" min="0" step="1" value="0" /><span class="unit">zile</span></span>
@@ -237,6 +237,6 @@
       <footer class="foot">Exit · calculator orientativ, fără valoare juridică · nimic nu se trimite pe server, totul se calculează în browser</footer>
     </div>
 
-    <script type="module" src="app.js?v=202612171424"></script>
+    <script type="module" src="app.js?v=202612171426"></script>
   </body>
 </html>

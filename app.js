@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171424';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171426';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -17,7 +17,7 @@ const parseDate = (v) => {
 const toNum = (v) => (v === '' || v == null ? NaN : Number(String(v).replace(',', '.')));
 
 // ---------- Stare ----------
-const state = { leaveMode: 'calc', salaryType: 'net', unpaid: new Set() };
+const state = { leaveMode: 'direct', salaryType: 'net', unpaid: new Set() };
 
 function load() {
   try {
@@ -30,7 +30,7 @@ function load() {
     if (s.calOpen) $('cal-fold').open = true;
     if (['same', 'next', 'period'].includes(s.paymonth)) $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
-    state.leaveMode = s.leaveMode === 'direct' ? 'direct' : 'calc';
+    state.leaveMode = s.leaveMode === 'calc' ? 'calc' : 'direct';
     state.unpaid = new Set(s.unpaid || []);
     return true;
   } catch { return false; }
@@ -296,6 +296,9 @@ function update() {
 
   $('leave-calc').hidden = state.leaveMode !== 'calc';
   $('leave-direct').hidden = state.leaveMode !== 'direct';
+  $('leave-note').textContent = state.leaveMode === 'direct'
+    ? 'Zilele rămase le găsești pe fluturașul de salariu sau la HR. Dacă nu le știi, alege „Calculează-le”.'
+    : 'Concediul pe anul în care pleci se calculează proporțional cu perioada lucrată. Minimul legal e de 20 de zile lucrătoare pe an.';
   document.querySelectorAll('#salary-mode button').forEach((b) =>
   b.addEventListener('click', () => { state.salaryType = b.dataset.mode; update(); }),
 );
@@ -518,7 +521,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) =>
 $('clear-data').addEventListener('click', () => {
   try { localStorage.removeItem(STORE); } catch {}
   HTMLFormElement.prototype.reset.call($('form'));
-  state.unpaid.clear(); state.leaveMode = 'calc'; state.salaryType = 'net';
+  state.unpaid.clear(); state.leaveMode = 'direct'; state.salaryType = 'net';
   const t = new Date();
   $('end').value = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
   syncDateText('end'); syncDateText('start');
