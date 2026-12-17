@@ -305,6 +305,17 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
 }
 
 // ---------- Evenimente ----------
+// la click sau Tab într-o căsuță cu cifre, se selectează tot, ca ce scrii să înlocuiască valoarea veche
+document.querySelectorAll('.row input[type="number"], .row input.date-text').forEach((el) => {
+  let justFocused = false;
+  el.addEventListener('focus', () => {
+    justFocused = true;
+    try { el.select(); } catch {}
+  });
+  // pe unele browsere, click-ul care dă focus anulează selecția: o păstrăm
+  el.addEventListener('mouseup', (e) => { if (justFocused) { e.preventDefault(); justFocused = false; } });
+  el.addEventListener('blur', () => { justFocused = false; });
+});
 if (!load()) {
   const t = new Date();
   $('end').value = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
