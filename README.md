@@ -40,3 +40,10 @@ Calculul e orientativ și nu are valoare juridică.
 ## Actualizări
 
 Fișierele `style.css`, `app.js` și `calc.js` au un număr de versiune în link (`?v=...`), ca browserele să nu folosească o copie veche după o actualizare. La fiecare schimbare, mărește numărul în `index.html` (pentru `style.css` și `app.js`) și în prima linie din `app.js` (pentru `calc.js`).
+
+## Securitate și confidențialitate
+
+- Calculul se face doar în browser. Pagina nu trimite date nicăieri: politica de securitate (CSP) din `index.html` blochează orice conexiune (`connect-src 'none'`) și permite doar scripturile și stilurile proprii site-ului.
+- Nu există biblioteci externe, analytics sau cookie-uri.
+- Valorile completate se păstrează doar în `localStorage`, pe dispozitivul utilizatorului. Butonul „Șterge datele” le elimină.
+- Textul introdus nu ajunge niciodată în HTML: în pagină se afișează doar numere calculate sau text static.

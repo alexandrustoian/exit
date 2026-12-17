@@ -44,6 +44,7 @@ button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
+.sprite { position: absolute; }
 .sym { width: 1em; height: 1em; flex: none; }
 .caption { margin: 0; font-size: 12px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .secondary { color: var(--label-2); }

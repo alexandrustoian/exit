@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171426';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171430';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -31,7 +31,8 @@ function load() {
     if (['same', 'next', 'period'].includes(s.paymonth)) $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'calc' ? 'calc' : 'direct';
-    state.unpaid = new Set(s.unpaid || []);
+    // acceptăm din stocare doar date valide (AAAA-LL-ZZ)
+    state.unpaid = new Set((Array.isArray(s.unpaid) ? s.unpaid : []).filter((k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && parseDate(k)));
     return true;
   } catch { return false; }
 }
