@@ -314,10 +314,10 @@ function buildPrintSummary() {
     [isGross ? 'Salariu brut lunar' : 'Salariu net lunar', `${lei.format(toNum(v('net')) || 0)} lei`],
     ['Echivalent', $('salary-hint').textContent.replace('≈ ', '≈ ')],
     ['Ziua de salariu', v('payday') ? `${v('payday')} (se plătește ${payMode})` : 'necompletată'],
-    ['Salariul pe luna trecută restant', $('prevUnpaid').checked ? 'da' : 'nu'],
+    ['Salariul pe luna trecută restant', $('prevUnpaid').checked ? 'da' : '-'],
     ['Persoane în întreținere', v('dependents') || '0'],
     ['Copii înscriși la școală', v('kids') || '0'],
-    ['Sub 26 de ani', $('under26').checked ? 'da' : 'nu'],
+    ['Sub 26 de ani', $('under26').checked ? 'da' : '-'],
     ['Data angajării', $('start-text').value || '—'],
     ['Ultima zi de contract', $('end-text').value || '—'],
   ];
