@@ -237,13 +237,13 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   font: 600 16px/1 var(--font-rounded); font-variant-numeric: tabular-nums; background: transparent; color: var(--label-3);
   cursor: default; transition: transform 0.12s var(--ease), background 0.15s;
 }
-.cal button.worked { background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent); cursor: pointer; }
-.cal button.worked:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.cal button.worked { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); cursor: pointer; }
+.cal button.worked:hover { background: color-mix(in srgb, var(--blue) 22%, transparent); }
 .cal button.unpaid { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); cursor: pointer; text-decoration: line-through; }
 .cal button.holiday { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
 .cal button.weekend { color: var(--label-3); }
 .cal button.end::after {
-  content: ''; position: absolute; inset: -2px; border-radius: 12px; border: 2px solid var(--accent);
+  content: ''; position: absolute; inset: -2px; border-radius: 12px; border: 2px solid var(--blue);
 }
 .cal button.worked:active, .cal button.unpaid:active { transform: scale(0.92); }
 .cal .empty { aspect-ratio: 1; }
@@ -252,7 +252,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 4px 0; font-size: 13px; color: var(--label-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.dot.worked { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.dot.worked { background: color-mix(in srgb, var(--blue) 40%, transparent); }
 .dot.holiday { background: color-mix(in srgb, var(--orange) 55%, transparent); }
 .dot.unpaid { background: color-mix(in srgb, var(--red) 45%, transparent); }
 .dot.off { background: var(--fill); }
