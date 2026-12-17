@@ -76,10 +76,75 @@ export function workdaysBetween(from, to) {
 const dayOfYear = (dt) => Math.round((dt - day(dt.getFullYear(), 0, 1)) / 86400000) + 1;
 const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 
+// ---------- Taxe pe salariu (Codul fiscal) ----------
+// Salariul minim brut pe țară (HG 1506/2024: 4.050 lei din ian. 2025; HG 146/2026: 4.325 lei din 1 iulie 2026).
+// Pentru 2027 nu există încă o hotărâre: se folosește ultima valoare cunoscută.
+export function minWage(y, m) {
+  const t = y * 12 + m;
+  if (t >= 2026 * 12 + 6) return 4325;
+  if (t >= 2025 * 12) return 4050;
+  if (t >= 2024 * 12 + 6) return 3700;
+  return 3300;
+}
+// Suma netaxabilă la salariul minim (fără impozit și contribuții), aplicată până la 31 dec. 2026.
+export function minWageExempt(y, m) {
+  const t = y * 12 + m;
+  if (t >= 2027 * 12) return 0;
+  if (t >= 2026 * 12 + 6) return 200;
+  if (t >= 2025 * 12) return 300;
+  return 200;
+}
+const DEP_PCT = [20, 25, 30, 35, 45]; // 0, 1, 2, 3, 4+ persoane în întreținere
+
+// Deducerea personală (art. 77): procent din salariul minim, care scade cu 0,5 puncte
+// la fiecare tranșă de 50 lei peste minim, până la minim + 2.000 lei.
+export function personalDeduction(gross, y, m, o = {}) {
+  const min = minWage(y, m);
+  if (gross > min + 2000) return { base: 0, young: 0, kids: 0, total: 0 };
+  const dep = Math.min(4, Math.max(0, o.dependents | 0));
+  let pct = DEP_PCT[dep];
+  if (gross > min) pct -= 0.5 * Math.ceil((gross - min) / 50);
+  const base = Math.max(0, (pct / 100) * min);
+  const young = o.under26 ? 0.15 * min : 0;
+  const kids = 100 * Math.max(0, o.kids | 0);
+  return { base, young, kids, total: base + young + kids };
+}
+
+const r2 = (x) => Math.round(x * 100) / 100;
+
+/** Taxele pe venitul brut dintr-o lună: CAS 25%, CASS 10%, impozit 10% pe (brut − CAS − CASS − deducere). */
+export function salaryTaxes(gross, y, m, o = {}) {
+  const exempt = o.atMinWage ? minWageExempt(y, m) * (o.fraction ?? 1) : 0;
+  const base = Math.max(0, gross - exempt);
+  const cas = r2(base * 0.25);
+  const cass = r2(base * 0.1);
+  const dp = personalDeduction(gross, y, m, o);
+  const taxable = Math.max(0, base - cas - cass - dp.total);
+  const tax = r2(taxable * 0.1);
+  return { gross, exempt, cas, cass, dp, taxable, tax, net: gross - cas - cass - tax };
+}
+
+/** Brutul care dă un anumit net într-o lună întreagă (căutare binară). */
+export function grossFromNet(net, y, m, o = {}) {
+  let lo = net, hi = net * 3 + 1000;
+  const f = (g) => salaryTaxes(g, y, m, { ...o, atMinWage: Math.abs(g - minWage(y, m)) < 0.5 }).net;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    f(mid) < net ? (lo = mid) : (hi = mid);
+  }
+  const g = Math.round(hi);
+  // dacă netul cerut e exact netul de la salariul minim, întoarce minimul
+  return Math.abs(f(minWage(y, m)) - net) < 1 ? minWage(y, m) : g;
+}
+
 /**
  * Calculează lichidarea.
  * @param {object} p
- * @param {number} p.net          salariul net lunar (lei)
+ * @param {number} p.salary       salariul lunar introdus (lei)
+ * @param {'net'|'gross'} p.salaryType  dacă salariul introdus e net sau brut
+ * @param {number} p.dependents   persoane în întreținere (0–4+)
+ * @param {boolean} p.under26     salariat sub 26 de ani
+ * @param {number} p.kids         copii înscriși la școală (deducere 100 lei/copil)
  * @param {Date}   p.end          ultima zi de contract (data încetării)
  * @param {Date?}  p.start        data angajării (opțional)
  * @param {number} p.annualDays   zile de concediu pe an
@@ -88,10 +153,16 @@ const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
  * @param {number?} p.remainingOverride  dacă e completat, folosim direct aceste zile rămase
  * @param {string[]} p.unpaid     zile libere neplătite din luna finală (chei YYYY-MM-DD)
  * @param {boolean} p.prevUnpaid  salariul pe luna anterioară nu a fost încă plătit (manual)
- * @param {number?} p.payday     ziua lunii în care se plătește salariul (1–31); dacă e dat, decide automat
+ * @param {number?} p.payday      ziua lunii în care se plătește salariul (1–31); dacă e dat, decide automat
  */
 export function compute(p) {
   const y = p.end.getFullYear(), m = p.end.getMonth();
+  const taxOpts = { dependents: p.dependents, under26: p.under26, kids: p.kids };
+
+  // 0) Salariul brut lunar (legea calculează totul pe brut)
+  const gross = p.salaryType === 'gross' ? p.salary : grossFromNet(p.salary, y, m, taxOpts);
+  const atMinWage = Math.abs(gross - minWage(y, m)) < 0.5;
+
   const monthStart = day(y, m, 1);
   const from = p.start && p.start > monthStart ? p.start : monthStart;
 
@@ -104,25 +175,27 @@ export function compute(p) {
     if (unpaidSet.has(key(dt))) unpaidDays++;
     else workedDays++;
   }
-  const finalMonthPay = monthWorkdays ? (p.net * workedDays) / monthWorkdays : 0;
+  const finalGross = monthWorkdays ? (gross * workedDays) / monthWorkdays : 0;
 
   // 2) Salariul pe luna anterioară, dacă nu a fost plătit încă.
   //    Cu ziua de salariu: dacă pleci înainte de ziua de plată din luna plecării, salariul
   //    pe luna anterioară nu ți-a fost încă plătit și intră în lichidare.
   const pm = new Date(y, m - 1, 1, 12);
-  const prevStart = day(pm.getFullYear(), pm.getMonth(), 1);
-  const prevEnd = day(pm.getFullYear(), pm.getMonth(), daysInMonth(pm.getFullYear(), pm.getMonth()));
+  const py = pm.getFullYear(), pmm = pm.getMonth();
+  const prevStart = day(py, pmm, 1);
+  const prevEnd = day(py, pmm, daysInMonth(py, pmm));
   const workedPrevMonth = !p.start || p.start <= prevEnd;
   const paydayValid = Number.isInteger(p.payday) && p.payday >= 1 && p.payday <= 31;
   const paydayThisMonth = paydayValid ? Math.min(p.payday, daysInMonth(y, m)) : null;
   const prevAuto = paydayValid;
   const prevOwed = workedPrevMonth && (paydayValid ? p.end.getDate() < paydayThisMonth : !!p.prevUnpaid);
-  let prevMonthPay = 0, prevWorked = 0, prevWorkdays = 0;
+  let prevGross = 0, prevWorked = 0, prevWorkdays = 0, prevTaxes = null;
   if (prevOwed) {
-    prevWorkdays = workdaysInMonth(pm.getFullYear(), pm.getMonth());
+    prevWorkdays = workdaysInMonth(py, pmm);
     const pFrom = p.start && p.start > prevStart ? p.start : prevStart;
     prevWorked = workdaysBetween(pFrom, prevEnd);
-    prevMonthPay = (p.net * prevWorked) / prevWorkdays;
+    prevGross = (gross * prevWorked) / prevWorkdays;
+    prevTaxes = salaryTaxes(prevGross, py, pmm, { ...taxOpts, atMinWage, fraction: prevWorked / prevWorkdays });
   }
 
   // 3) Concediul cuvenit pe anul încetării, proporțional cu perioada lucrată
@@ -136,23 +209,39 @@ export function compute(p) {
   const useOverride = p.remainingOverride != null && !Number.isNaN(p.remainingOverride);
   const remaining = Math.max(0, useOverride ? p.remainingOverride : computedRemaining);
 
-  // 4) Indemnizația zilnică = media zilnică din ultimele 3 luni anterioare lunii încetării (art. 150)
+  // 4) Indemnizația zilnică = media zilnică (brută) din ultimele 3 luni anterioare lunii încetării (art. 150)
   const months = [];
   for (let i = 3; i >= 1; i--) {
     const d = new Date(y, m - i, 1, 12);
     months.push({ y: d.getFullYear(), m: d.getMonth(), workdays: workdaysInMonth(d.getFullYear(), d.getMonth()) });
   }
   const totalWorkdays3 = months.reduce((s, x) => s + x.workdays, 0);
-  const dailyRate = (3 * p.net) / totalWorkdays3;
-  const leavePay = dailyRate * remaining;
+  const dailyRateGross = (3 * gross) / totalWorkdays3;
+  const leaveGross = dailyRateGross * remaining;
+
+  // 5) Taxele: salariul pe ultima lună și compensarea concediului se plătesc împreună,
+  //    în statul de plată al lunii încetării, deci se impozitează împreună.
+  const finalTaxes = salaryTaxes(finalGross + leaveGross, y, m, {
+    ...taxOpts, atMinWage, fraction: monthWorkdays ? workedDays / monthWorkdays : 0,
+  });
+  const share = (part) => (finalGross + leaveGross > 0 ? (finalTaxes.net * part) / (finalGross + leaveGross) : 0);
+  const finalMonthPay = share(finalGross);
+  const leavePay = share(leaveGross);
+  const prevMonthPay = prevTaxes ? prevTaxes.net : 0;
+
+  const totalGross = finalGross + leaveGross + prevGross;
+  const total = finalMonthPay + leavePay + prevMonthPay;
+  const monthlyTaxes = salaryTaxes(gross, y, m, { ...taxOpts, atMinWage });
 
   return {
-    monthWorkdays, workedDays, unpaidDays, finalMonthPay,
-    prevMonthPay, prevOwed, prevAuto, prevWorked, prevWorkdays, paydayThisMonth,
-    prevMonth: { y: pm.getFullYear(), m: pm.getMonth() },
+    gross, monthlyNet: monthlyTaxes.net, monthlyTaxes, atMinWage, minWage: minWage(y, m),
+    monthWorkdays, workedDays, unpaidDays, finalGross, finalMonthPay,
+    prevMonthPay, prevGross, prevTaxes, prevOwed, prevAuto, prevWorked, prevWorkdays, paydayThisMonth,
+    prevMonth: { y: py, m: pmm },
     calendarDaysWorked, daysInYear, accruedExact, accrued,
     computedRemaining, remaining, useOverride,
-    months, totalWorkdays3, dailyRate, leavePay,
-    total: finalMonthPay + prevMonthPay + leavePay,
+    months, totalWorkdays3, dailyRateGross, dailyRate: remaining ? leavePay / remaining : dailyRateGross * (monthlyTaxes.net / gross || 0),
+    leaveGross, leavePay, finalTaxes,
+    totalGross, total, totalTaxes: totalGross - total,
   };
 }

@@ -17,14 +17,16 @@ const parseDate = (v) => {
 const toNum = (v) => (v === '' || v == null ? NaN : Number(String(v).replace(',', '.')));
 
 // ---------- Stare ----------
-const state = { leaveMode: 'calc', unpaid: new Set() };
+const state = { leaveMode: 'calc', salaryType: 'net', unpaid: new Set() };
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s) return false;
-    for (const id of ['net', 'payday', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) if (s[id] != null) $(id).value = s[id];
+    for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) if (s[id] != null) $(id).value = s[id];
     $('prevUnpaid').checked = !!s.prevUnpaid;
+    $('under26').checked = !!s.under26;
+    state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'direct' ? 'direct' : 'calc';
     state.unpaid = new Set(s.unpaid || []);
     return true;
@@ -32,8 +34,8 @@ function load() {
 }
 function save() {
   try {
-    const s = { leaveMode: state.leaveMode, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked };
-    for (const id of ['net', 'payday', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) s[id] = $(id).value;
+    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked };
+    for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) s[id] = $(id).value;
     localStorage.setItem(STORE, JSON.stringify(s));
   } catch { /* stocarea poate lipsi (mod privat) */ }
 }
@@ -114,22 +116,32 @@ function update() {
 
   $('leave-calc').hidden = state.leaveMode !== 'calc';
   $('leave-direct').hidden = state.leaveMode !== 'direct';
-  document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.leaveMode)));
+  document.querySelectorAll('#salary-mode button').forEach((b) =>
+  b.addEventListener('click', () => { state.salaryType = b.dataset.mode; update(); }),
+);
+document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.leaveMode)));
+  document.querySelectorAll('#salary-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.salaryType)));
+  const isGross = state.salaryType === 'gross';
+  $('salary-label').textContent = isGross ? 'Salariu brut lunar' : 'Salariu net lunar';
 
   renderCalendar(end, start);
   save();
 
   const ready = net > 0 && end;
-  $('breakdown').hidden = $('stats').hidden = $('how').hidden = $('mobile-total').hidden = !ready;
+  $('breakdown').hidden = $('stats').hidden = $('how').hidden = $('mobile-total').hidden = $('tax-box').hidden = $('gross-line').hidden = !ready;
   if (!ready) {
     $('total').textContent = '—';
-    $('total-sub').textContent = !(net > 0) ? 'Completează salariul net și data plecării.' : 'Alege ultima zi de contract.';
+    $('total-sub').textContent = !(net > 0) ? 'Completează salariul și data plecării.' : 'Alege ultima zi de contract.';
+    $('salary-hint').textContent = 'din contract, fără bonusuri';
     $('cal-sub').textContent = '';
     return;
   }
 
   const r = compute({
-    net, end, start,
+    salary: net, salaryType: state.salaryType, end, start,
+    dependents: Math.max(0, Math.round(toNum($('dependents').value) || 0)),
+    kids: Math.max(0, Math.round(toNum($('kids').value) || 0)),
+    under26: $('under26').checked,
     annualDays: Math.max(0, toNum($('annual').value) || 0),
     takenDays: Math.max(0, toNum($('taken').value) || 0),
     carryDays: Math.max(0, toNum($('carry').value) || 0),
@@ -151,34 +163,50 @@ function update() {
       : `Pleci pe ${end.getDate()}, după ziua de salariu (${r.paydayThisMonth}), deci salariul pe ${pmName} l-ai primit deja.`)
     : 'Dacă pleci înainte de ziua de salariu, banii pe luna trecută nu i-ai primit încă și intră în lichidare. Completează ziua și comutatorul se setează singur.';
 
+  $('salary-hint').textContent = isGross
+    ? `≈ ${lei.format(r.monthlyNet)} lei net pe lună`
+    : `≈ ${lei.format(r.gross)} lei brut pe lună`;
   $('total').innerHTML = `${lei.format(r.total)}<span class="cur">lei</span>`;
+  $('gross-line').textContent = `${lei.format(r.totalGross)} lei brut, din care ${lei.format(r.totalTaxes)} lei taxe`;
+  const allTaxes = [r.finalTaxes, r.prevTaxes].filter(Boolean);
+  const sum = (f) => allTaxes.reduce((a, t) => a + f(t), 0);
+  $('t-gross').textContent = `${lei.format(r.totalGross)} lei`;
+  $('t-contrib').textContent = `−${lei.format(sum((t) => t.cas + t.cass))} lei`;
+  $('t-tax').textContent = `−${lei.format(sum((t) => t.tax))} lei`;
+  const dpTotal = sum((t) => t.dp.total);
+  $('t-dp').textContent = dpTotal ? `după deducere personală de ${lei.format(dpTotal)} lei` : 'fără deducere personală (brut peste plafon)';
   $('mobile-total-value').textContent = `${lei.format(r.total)} lei`;
   $('total-sub').textContent = `la plecarea din ${shortDate(end)} ${end.getFullYear()}`;
   $('cal-sub').textContent = `${r.workedDays} din ${r.monthWorkdays} zile lucrătoare`;
 
   $('b-final').textContent = `${lei.format(r.finalMonthPay)} lei`;
-  $('b-final-detail').textContent = `${plural(r.workedDays, 'zi lucrată', 'zile lucrate')} din ${r.monthWorkdays}` +
+  $('b-final-detail').textContent = `brut ${lei.format(r.finalGross)} · ${plural(r.workedDays, 'zi', 'zile')} din ${r.monthWorkdays}` +
     (r.unpaidDays ? `, ${plural(r.unpaidDays, 'zi neplătită', 'zile neplătite')}` : '');
   $('b-prev-row').hidden = !r.prevMonthPay;
   $('b-prev-label').textContent = `Salariu pe ${pmName}`;
   $('b-prev-detail').textContent = r.prevWorked < r.prevWorkdays
-    ? `neplătit încă, ${r.prevWorked} din ${r.prevWorkdays} zile` : 'neplătit încă';
+    ? `brut ${lei.format(r.prevGross)} · ${r.prevWorked} din ${r.prevWorkdays} zile` : `brut ${lei.format(r.prevGross)} · neplătit încă`;
   $('b-prev').textContent = `${lei.format(r.prevMonthPay)} lei`;
   $('b-leave').textContent = `${lei.format(r.leavePay)} lei`;
-  $('b-leave-detail').textContent = `${plural(r.remaining, 'zi', 'zile')} × ${lei.format(r.dailyRate)} lei`;
+  $('b-leave-detail').textContent = `brut ${lei.format(r.leaveGross)} · ${plural(r.remaining, 'zi', 'zile')} × ${lei.format(r.dailyRateGross)} lei brut`;
 
   $('s-worked').textContent = r.workedDays;
   $('s-leave').textContent = num1.format(r.remaining);
   $('s-rate').textContent = Math.round(r.dailyRate).toLocaleString('ro-RO');
+  const ft = r.finalTaxes;
+  const endMonth = end.toLocaleDateString('ro-RO', { month: 'long' });
 
   // explicația pas cu pas
   const mNames = r.months.map((x) => new Date(x.y, x.m, 1).toLocaleDateString('ro-RO', { month: 'long' }));
   const steps = [
-    `Luna plecării are <b>${r.monthWorkdays}</b> zile lucrătoare (fără weekenduri și sărbători legale). Ai lucrat <b>${r.workedDays}</b>, deci primești ${lei.format(net)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalMonthPay)} lei</b>.`,
+    isGross
+      ? `Pornim de la salariul brut de <b>${lei.format(r.gross)} lei</b> (≈ ${lei.format(r.monthlyNet)} lei net pe o lună întreagă).`
+      : `Salariul net de ${lei.format(net)} lei corespunde unui brut de <b>${lei.format(r.gross)} lei</b>. Legea calculează totul pe brut.`,
+    `Luna plecării are <b>${r.monthWorkdays}</b> zile lucrătoare (fără weekenduri și sărbători legale). Ai lucrat <b>${r.workedDays}</b>, deci brutul pe ultima lună e ${lei.format(r.gross)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalGross)} lei</b>.`,
   ];
   if (r.prevMonthPay) steps.push(
     (r.prevAuto ? `Pleci înainte de ziua de salariu (${r.paydayThisMonth}), deci se adaugă salariul pe ${pmName}` : `Se adaugă salariul pe ${pmName}, neplătit încă`) +
-    (r.prevWorked < r.prevWorkdays ? ` (${r.prevWorked} din ${r.prevWorkdays} zile lucrătoare)` : '') + `: <b>${lei.format(r.prevMonthPay)} lei</b>.`);
+    (r.prevWorked < r.prevWorkdays ? ` (${r.prevWorked} din ${r.prevWorkdays} zile lucrătoare)` : '') + `: ${lei.format(r.prevGross)} lei brut, adică <b>${lei.format(r.prevMonthPay)} lei net</b> după taxele din ${pmName}.`);
   if (r.useOverride) {
     steps.push(`Ai indicat direct <b>${plural(r.remaining, 'zi', 'zile')}</b> de concediu rămase neluate.`);
   } else {
@@ -189,8 +217,12 @@ function update() {
     );
   }
   steps.push(
-    `Media zilnică din ${mNames.join(', ')}: 3 × ${lei.format(net)} / ${r.totalWorkdays3} zile lucrătoare (${r.months.map((x) => x.workdays).join(' + ')}) = <b>${lei.format(r.dailyRate)} lei/zi</b>.`,
-    `Compensare concediu: ${num1.format(r.remaining)} × ${lei.format(r.dailyRate)} = <b>${lei.format(r.leavePay)} lei</b>.`,
+    `Media zilnică brută din ${mNames.join(', ')}: 3 × ${lei.format(r.gross)} / ${r.totalWorkdays3} zile lucrătoare (${r.months.map((x) => x.workdays).join(' + ')}) = <b>${lei.format(r.dailyRateGross)} lei/zi</b>.`,
+    `Compensare concediu: ${num1.format(r.remaining)} × ${lei.format(r.dailyRateGross)} = <b>${lei.format(r.leaveGross)} lei brut</b>.`,
+    `Salariul pe ${endMonth} și concediul se plătesc împreună: ${lei.format(ft.gross)} lei brut. ` +
+      (ft.exempt ? `Din ei, ${lei.format(ft.exempt)} lei sunt netaxabili (facilitatea pentru salariul minim). ` : '') +
+      `CAS ${lei.format(ft.cas)}, CASS ${lei.format(ft.cass)}, deducere personală ${lei.format(ft.dp.total)}, impozit 10% × ${lei.format(ft.taxable)} = ${lei.format(ft.tax)}. ` +
+      `Rămân <b>${lei.format(ft.net)} lei net</b>.`,
   );
   $('how-list').innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
 }
@@ -202,13 +234,16 @@ if (!load()) {
 }
 $('form').addEventListener('input', update);
 $('form').addEventListener('submit', (e) => e.preventDefault());
+document.querySelectorAll('#salary-mode button').forEach((b) =>
+  b.addEventListener('click', () => { state.salaryType = b.dataset.mode; update(); }),
+);
 document.querySelectorAll('#leave-mode button').forEach((b) =>
   b.addEventListener('click', () => { state.leaveMode = b.dataset.mode; update(); }),
 );
 $('reset').addEventListener('click', () => {
   try { localStorage.removeItem(STORE); } catch {}
   $('form').reset();
-  state.unpaid.clear(); state.leaveMode = 'calc';
+  state.unpaid.clear(); state.leaveMode = 'calc'; state.salaryType = 'net';
   const t = new Date();
   $('end').value = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
   update();

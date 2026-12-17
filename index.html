@@ -35,9 +35,13 @@
         <form class="form" id="form" autocomplete="off" novalidate>
           <!-- Salariu -->
           <p class="section-title">Salariu</p>
+          <div class="mode-picker" id="salary-mode" role="group" aria-label="Ce salariu introduci">
+            <button type="button" data-mode="gross" aria-pressed="false">Brut</button>
+            <button type="button" data-mode="net" aria-pressed="true">Net</button>
+          </div>
           <div class="group">
             <label class="row">
-              <span class="row-label">Salariu net lunar</span>
+              <span class="row-label"><span id="salary-label">Salariu net lunar</span><small id="salary-hint">din contract, fără bonusuri</small></span>
               <span class="row-input"><input id="net" type="number" inputmode="decimal" min="0" step="1" placeholder="0" /><span class="unit">lei</span></span>
             </label>
             <label class="row">
@@ -50,6 +54,24 @@
             </label>
           </div>
           <p class="footnote" id="payday-note">Dacă pleci înainte de ziua de salariu, banii pe luna trecută nu i-ai primit încă și intră în lichidare. Completează ziua și comutatorul se setează singur.</p>
+
+          <!-- Deduceri -->
+          <p class="section-title">Impozit și deduceri</p>
+          <div class="group">
+            <label class="row">
+              <span class="row-label">Persoane în întreținere</span>
+              <span class="row-input"><input id="dependents" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" /></span>
+            </label>
+            <label class="row">
+              <span class="row-label">Copii înscriși la școală <small>100 lei deducere pentru fiecare</small></span>
+              <span class="row-input"><input id="kids" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" /></span>
+            </label>
+            <label class="row">
+              <span class="row-label">Am sub 26 de ani</span>
+              <span class="switch"><input id="under26" type="checkbox" /><span class="knob"></span></span>
+            </label>
+          </div>
+          <p class="footnote">Din brut se rețin CAS 25%, CASS 10% și impozit 10%. Deducerea personală micșorează impozitul și se acordă doar dacă brutul lunii e cel mult salariul minim + 2.000 lei.</p>
 
           <!-- Perioadă -->
           <p class="section-title">Perioadă</p>
@@ -119,6 +141,7 @@
             <p class="caption center">Total lichidare (net, estimativ)</p>
             <p class="final-score" id="total">—</p>
             <p class="center secondary" id="total-sub">Completează salariul și data plecării.</p>
+            <p class="center gross-line" id="gross-line" hidden></p>
 
             <div class="breakdown" id="breakdown" hidden>
               <div class="line">
@@ -133,6 +156,12 @@
                 <div><span>Concediu neefectuat</span><small id="b-leave-detail"></small></div>
                 <strong id="b-leave">0</strong>
               </div>
+            </div>
+
+            <div class="breakdown taxes" id="tax-box" hidden>
+              <div class="line"><div><span>Total brut</span></div><strong id="t-gross">0</strong></div>
+              <div class="line"><div><span>CAS 25% + CASS 10%</span><small>pensie și sănătate</small></div><strong id="t-contrib">0</strong></div>
+              <div class="line"><div><span>Impozit 10%</span><small id="t-dp"></small></div><strong id="t-tax">0</strong></div>
             </div>
 
             <div class="stat-grid" id="stats" hidden>
@@ -154,8 +183,9 @@
               <li>Suma pe o zi de concediu este <b>media zilnică</b> a drepturilor salariale (salariu de bază, sporuri și indemnizații permanente) din <b>ultimele 3 luni</b> dinaintea lunii în care pleci (art. 150).</li>
               <li>Zilele de concediu neluate se pot reporta 18 luni. Dacă angajatorul nu ți-a dat posibilitatea să le iei, nu se pierd.</li>
               <li>Sărbătorile legale (art. 139) nu sunt zile lucrătoare și nu se scad din concediul de odihnă.</li>
+              <li>Salariul pe ultima lună și compensarea concediului se plătesc împreună, deci se impozitează împreună (Codul fiscal: CAS 25%, CASS 10%, impozit 10% după deducerea personală, art. 77).</li>
             </ul>
-            <p class="disclaimer">Calculul e orientativ. Legea se aplică pe salariul brut, iar aici pornim de la net, presupunând același salariu în ultimele luni. Suma exactă o stabilește departamentul de salarizare, care poate include și sporuri, bonusuri sau rețineri.</p>
+            <p class="disclaimer">Calculul e orientativ. Presupune același salariu în ultimele 3 luni. Când introduci netul, brutul se deduce din regulile fiscale. Nu sunt incluse scutirile pe domenii (construcții, agricultură), sporurile, bonusurile sau alte rețineri. Salariul minim folosit: 4.325 lei (HG 146/2026), până la o nouă hotărâre pentru 2027. Suma exactă o stabilește departamentul de salarizare.</p>
           </section>
         </aside>
       </main>
