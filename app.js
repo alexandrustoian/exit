@@ -368,15 +368,19 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     : `${r.workedDays} lucrate din ${r.monthWorkdays} zile lucrătoare`;
 
   $('b-final').textContent = `${lei.format(r.finalMonthPay)} lei`;
-  $('b-final-detail').textContent = `brut ${lei.format(r.finalGross)} · ${plural(r.workedDays, 'zi lucrată', 'zile lucrate')} din ${r.monthWorkdays} lucrătoare${r.periodMode ? ` (${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)})` : ''}` +
+  $('b-final-detail').textContent = `${plural(r.workedDays, 'zi lucrată', 'zile lucrate')} din ${r.monthWorkdays} lucrătoare${r.periodMode ? ` (${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)})` : ''}` +
     (r.unpaidDays ? `, ${plural(r.unpaidDays, 'zi neplătită', 'zile neplătite')}` : '');
   $('b-prev-row').hidden = !r.prevMonthPay;
   $('b-prev-label').textContent = `Salariu pe ${pmName}`;
   $('b-prev-detail').textContent = r.prevWorked < r.prevWorkdays
-    ? `brut ${lei.format(r.prevGross)} · ${r.prevWorked} din ${r.prevWorkdays} zile` : `brut ${lei.format(r.prevGross)} · neplătit încă`;
+    ? `neplătit încă · ${r.prevWorked} din ${r.prevWorkdays} zile` : 'neplătit încă';
   $('b-prev').textContent = `${lei.format(r.prevMonthPay)} lei`;
   $('b-leave').textContent = `${lei.format(r.leavePay)} lei`;
-  $('b-leave-detail').textContent = `brut ${lei.format(r.leaveGross)} · ${plural(r.remaining, 'zi', 'zile')} × ${lei.format(r.dailyRateGross)} lei brut`;
+  $('b-leave-detail').textContent = `${plural(r.remaining, 'zi', 'zile')} × ${lei.format(r.dailyRateGross)} lei brut`;
+  $('b-final-gross').textContent = `brut ${lei.format(r.finalGross)} lei`;
+  $('b-prev-gross').textContent = `brut ${lei.format(r.prevGross)} lei`;
+  $('b-leave-gross').textContent = `brut ${lei.format(r.leaveGross)} lei`;
+  $('t-net').textContent = `${lei.format(r.total)} lei`;
 
   $('s-worked').textContent = r.workedDays;
   $('s-leave').textContent = num1.format(r.remaining);

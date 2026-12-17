@@ -161,22 +161,23 @@
             <div class="breakdown" id="breakdown" hidden>
               <div class="line">
                 <div><span>Salariu pe ultima lună</span><small id="b-final-detail"></small></div>
-                <strong id="b-final">0</strong>
+                <span class="amt"><strong id="b-final">0</strong><small id="b-final-gross"></small></span>
               </div>
               <div class="line" id="b-prev-row" hidden>
                 <div><span id="b-prev-label">Salariu pe luna anterioară</span><small id="b-prev-detail">neplătit încă</small></div>
-                <strong id="b-prev">0</strong>
+                <span class="amt"><strong id="b-prev">0</strong><small id="b-prev-gross"></small></span>
               </div>
               <div class="line">
                 <div><span>Concediu neefectuat</span><small id="b-leave-detail"></small></div>
-                <strong id="b-leave">0</strong>
+                <span class="amt"><strong id="b-leave">0</strong><small id="b-leave-gross"></small></span>
               </div>
             </div>
 
             <div class="breakdown taxes" id="tax-box" hidden>
-              <div class="line"><div><span>Total brut</span></div><strong id="t-gross">0</strong></div>
+              <div class="line"><div><span>Total brut</span></div><strong class="gross" id="t-gross">0</strong></div>
               <div class="line"><div><span>CAS 25% + CASS 10%</span><small>pensie și sănătate</small></div><strong id="t-contrib">0</strong></div>
               <div class="line"><div><span>Impozit 10%</span><small id="t-dp"></small></div><strong id="t-tax">0</strong></div>
+              <div class="line net-row"><div><span>Total net</span><small>ce primești în cont</small></div><strong id="t-net">0</strong></div>
             </div>
 
             <div class="stat-grid" id="stats" hidden>
