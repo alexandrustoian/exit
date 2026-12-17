@@ -353,7 +353,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .btn-filled:hover { filter: brightness(1.08); }
 .print-btn { width: 100%; margin-top: 16px; }
 .print-hint { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--label-2); }
-.print-only { display: none; }
+.print-only, .print-title { display: none; }
 
 /* ---------- PDF / printare ---------- */
 @media print {
@@ -378,6 +378,8 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   .how-calc ol { color: #333; font-size: 10pt; }
   .legal { break-inside: avoid; }
   .how-list, .disclaimer { color: #333; }
+  .screen-title { display: none; }
+  .print-title { display: inline; }
   .print-only { display: block; margin: 0 0 5mm; }
   .print-only h2 { margin: 0 0 2mm; font-size: 12pt; }
   .print-only table { width: 100%; border-collapse: collapse; font-size: 10pt; }

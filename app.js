@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171409';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171411';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -457,13 +457,17 @@ function buildPrintSummary() {
   }
   box.append(meta, h, table);
 }
-let howWasOpen = false;
+let howWasOpen = false, pageTitle = document.title;
 addEventListener('beforeprint', () => {
   buildPrintSummary();
+  // numele propus pentru fișierul PDF
+  pageTitle = document.title;
+  const endTxt = $('end-text').value;
+  document.title = `Calculul lichidarii${endTxt ? ` - ${endTxt}` : ''}`;
   howWasOpen = $('how').open;
   $('how').open = true;
 });
-addEventListener('afterprint', () => { $('how').open = howWasOpen; });
+addEventListener('afterprint', () => { $('how').open = howWasOpen; document.title = pageTitle; });
 $('print').addEventListener('click', () => {
   try { window.print(); }
   catch { $('print-hint').textContent = 'Printarea nu e disponibilă aici. Deschide site-ul direct în browser.'; }
