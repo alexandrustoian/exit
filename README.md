@@ -1,5 +1,7 @@
-# Exit · Calculator de lichidare
+# Exit · Banii de plecare
 
+
+Calculator de lichidare pentru angajații din România.
 Calculează cât primești la plecarea dintr-o firmă din România:
 
 - **salariul pe ultima lună**, proporțional cu zilele lucrate (fără weekenduri, sărbători legale și zile libere neplătite);
