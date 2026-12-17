@@ -22,6 +22,7 @@
       <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="i-restart" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.8h3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </svg>
 
@@ -87,11 +88,11 @@
           <div class="group">
             <label class="row">
               <span class="row-label">Ultima zi de contract</span>
-              <span class="row-input"><input id="end" type="date" required /></span>
+              <span class="row-input date-field"><input id="end-text" class="date-text" type="text" inputmode="numeric" autocomplete="off" placeholder="zz.ll.aaaa" maxlength="10" aria-label="Data, în formatul zi.lună.an" /><span class="cal-btn" aria-hidden="true"><svg class="sym"><use href="#i-calendar" /></svg><input id="end" class="native-date" type="date" tabindex="-1" required /></span></span>
             </label>
             <label class="row">
               <span class="row-label">Data angajării <small>opțional</small></span>
-              <span class="row-input"><input id="start" type="date" /></span>
+              <span class="row-input date-field"><input id="start-text" class="date-text" type="text" inputmode="numeric" autocomplete="off" placeholder="zz.ll.aaaa" maxlength="10" aria-label="Data, în formatul zi.lună.an" /><span class="cal-btn" aria-hidden="true"><svg class="sym"><use href="#i-calendar" /></svg><input id="start" class="native-date" type="date" tabindex="-1" /></span></span>
             </label>
           </div>
           <p class="footnote">Data angajării contează doar dacă te-ai angajat în anul sau luna în care pleci.</p>

@@ -108,6 +108,63 @@ function renderCalendar(end, start) {
   }
 }
 
+// zile de luni până vineri din luna datei și sărbătorile legale care pică în ele
+function weekdayCount(dt) {
+  let n = 0;
+  for (let d = 1; d <= daysInMonth(dt.getFullYear(), dt.getMonth()); d++) if (!isWeekend(day(dt.getFullYear(), dt.getMonth(), d))) n++;
+  return n;
+}
+function holidaysOnWeekdays(dt) {
+  const out = [];
+  for (let d = 1; d <= daysInMonth(dt.getFullYear(), dt.getMonth()); d++) {
+    const x = day(dt.getFullYear(), dt.getMonth(), d);
+    if (!isWeekend(x) && holidayName(x)) out.push(`${d} ${x.toLocaleDateString('ro-RO', { month: 'long' })}`);
+  }
+  return out;
+}
+
+// ---------- Câmpuri de dată zz.ll.aaaa ----------
+const pad = (n) => String(n).padStart(2, '0');
+const isoToRo = (v) => { const d = parseDate(v); return d ? `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}` : ''; };
+function roToIso(text) {
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(text.trim());
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo - 1) || y < 2000 || y > 2099) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+function syncDateText(id) { const t = $(`${id}-text`); t.value = isoToRo($(id).value); t.removeAttribute('aria-invalid'); }
+for (const id of ['end', 'start']) {
+  const text = $(`${id}-text`), native = $(id);
+  text.addEventListener('input', (e) => {
+    // punctele se pun singure (18122026 → 18.12.2026); merge și scris cu puncte (1.3.2027)
+    if (!String(e.inputType || '').startsWith('delete')) {
+      const raw = text.value.replace(/[^\d.]/g, '');
+      const t = raw.split('.');
+      let out;
+      if (t.length === 1) {
+        const d = t[0].slice(0, 8);
+        out = d.length > 4 ? `${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}.${d.slice(2)}` : d;
+        if (d.length === 2 || d.length === 4) out += '.';
+      } else if (t.length === 2) {
+        const rest = t[1];
+        out = `${t[0].slice(0, 2)}.${rest.length > 2 ? `${rest.slice(0, 2)}.${rest.slice(2, 6)}` : rest}`;
+        if (rest.length === 2) out += '.';
+      } else {
+        out = `${t[0].slice(0, 2)}.${t[1].slice(0, 2)}.${t.slice(2).join('').slice(0, 4)}`;
+      }
+      text.value = out;
+    }
+    const iso = roToIso(text.value);
+    if (iso) { native.value = iso; text.removeAttribute('aria-invalid'); }
+    else if (text.value === '') { native.value = ''; text.removeAttribute('aria-invalid'); }
+    else { text.setAttribute('aria-invalid', String(text.value.length >= 8)); return; }
+  });
+  text.addEventListener('blur', () => { if (roToIso(text.value)) syncDateText(id); });
+  native.addEventListener('input', () => syncDateText(id));
+  native.addEventListener('change', () => { syncDateText(id); update(); });
+}
+
 // ---------- Calcul + afișare ----------
 function update() {
   const net = toNum($('net').value);
@@ -183,10 +240,10 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('t-dp').textContent = dpTotal ? `după deducere personală de ${lei.format(dpTotal)} lei` : 'fără deducere personală (brut peste plafon)';
   $('mobile-total-value').textContent = `${lei.format(r.total)} lei`;
   $('total-sub').textContent = `la plecarea din ${shortDate(end)} ${end.getFullYear()}`;
-  $('cal-sub').textContent = `${r.workedDays} din ${r.monthWorkdays} zile lucrătoare`;
+  $('cal-sub').textContent = `${r.workedDays} lucrate din ${r.monthWorkdays} zile lucrătoare`;
 
   $('b-final').textContent = `${lei.format(r.finalMonthPay)} lei`;
-  $('b-final-detail').textContent = `brut ${lei.format(r.finalGross)} · ${plural(r.workedDays, 'zi', 'zile')} din ${r.monthWorkdays}` +
+  $('b-final-detail').textContent = `brut ${lei.format(r.finalGross)} · ${plural(r.workedDays, 'zi lucrată', 'zile lucrate')} din ${r.monthWorkdays} lucrătoare` +
     (r.unpaidDays ? `, ${plural(r.unpaidDays, 'zi neplătită', 'zile neplătite')}` : '');
   $('b-prev-row').hidden = !r.prevMonthPay;
   $('b-prev-label').textContent = `Salariu pe ${pmName}`;
@@ -208,7 +265,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     isGross
       ? `Pornim de la salariul brut de <b>${lei.format(r.gross)} lei</b> (≈ ${lei.format(r.monthlyNet)} lei net pe o lună întreagă).`
       : `Salariul net de ${lei.format(net)} lei corespunde unui brut de <b>${lei.format(r.gross)} lei</b>. Legea calculează totul pe brut.`,
-    `Luna plecării are <b>${r.monthWorkdays}</b> zile lucrătoare (fără weekenduri și sărbători legale). Ai lucrat <b>${r.workedDays}</b>, deci brutul pe ultima lună e ${lei.format(r.gross)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalGross)} lei</b>.`,
+    `Salariul se calculează pe luna calendaristică (1–${daysInMonth(end.getFullYear(), end.getMonth())} ${endMonth}), indiferent de ziua de plată. ${endMonth[0].toUpperCase() + endMonth.slice(1)} are <b>${r.monthWorkdays}</b> zile lucrătoare: ${weekdayCount(end)} zile de luni până vineri${holidaysOnWeekdays(end).length ? `, minus ${holidaysOnWeekdays(end).length === 1 ? 'sărbătoarea legală' : 'sărbătorile legale'} din ${holidaysOnWeekdays(end).join(' și ')}` : ''}. Ai lucrat <b>${r.workedDays}</b>, deci brutul pe ultima lună e ${lei.format(r.gross)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalGross)} lei</b>.`,
   ];
   if (r.prevMonthPay) steps.push(
     (r.prevAuto ? `Pleci înainte de ziua de salariu (${r.paydayThisMonth}), deci se adaugă salariul pe ${pmName}` : `Se adaugă salariul pe ${pmName}, neplătit încă`) +
@@ -238,6 +295,7 @@ if (!load()) {
   const t = new Date();
   $('end').value = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
 }
+syncDateText('end'); syncDateText('start');
 $('form').addEventListener('input', update);
 $('form').addEventListener('submit', (e) => e.preventDefault());
 document.querySelectorAll('#salary-mode button').forEach((b) =>
@@ -252,6 +310,7 @@ $('clear-data').addEventListener('click', () => {
   state.unpaid.clear(); state.leaveMode = 'calc'; state.salaryType = 'net';
   const t = new Date();
   $('end').value = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
+  syncDateText('end'); syncDateText('start');
   update();
 });
 // ascundem bara de jos când cardul cu rezultatul e pe ecran
