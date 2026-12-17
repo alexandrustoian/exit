@@ -98,6 +98,24 @@
             </div>
           </details>
 
+          <!-- Salarii compensatorii -->
+          <details class="fold" id="comp-fold">
+            <summary class="fold-head">
+              <span class="fold-title">Salarii compensatorii <small>opțional</small></span>
+              <span class="fold-sum" id="comp-sum">fără</span>
+              <svg class="sym fold-chev" aria-hidden="true"><use href="#i-chev-r" /></svg>
+            </summary>
+            <div class="fold-body">
+            <div class="group">
+              <label class="row">
+                <span class="row-label">Număr de salarii compensatorii <small>un salariu lunar de bază, fără bonusuri și sporuri</small></span>
+                <span class="row-input"><input id="comp" type="number" inputmode="decimal" min="0" max="36" step="1" value="0" /><span class="unit">salarii</span></span>
+              </label>
+            </div>
+            <p class="footnote">Le primești dacă sunt prevăzute în contractul individual sau colectiv de muncă, sau dacă le negociezi la plecare. Se plătesc odată cu lichidarea și se impozitează ca salariul: CAS, CASS și impozit.</p>
+            </div>
+          </details>
+
           <!-- Perioadă -->
           <p class="section-title">Perioadă</p>
           <div class="group">
@@ -139,24 +157,6 @@
             </label>
           </div>
           <p class="footnote" id="leave-note">Concediul pe anul în care pleci se calculează proporțional cu perioada lucrată. Minimul legal e de 20 de zile lucrătoare pe an.</p>
-
-          <!-- Salarii compensatorii -->
-          <details class="fold" id="comp-fold">
-            <summary class="fold-head">
-              <span class="fold-title">Salarii compensatorii <small>opțional</small></span>
-              <span class="fold-sum" id="comp-sum">fără</span>
-              <svg class="sym fold-chev" aria-hidden="true"><use href="#i-chev-r" /></svg>
-            </summary>
-            <div class="fold-body">
-            <div class="group">
-              <label class="row">
-                <span class="row-label">Număr de salarii compensatorii <small>un salariu lunar de bază, fără bonusuri și sporuri</small></span>
-                <span class="row-input"><input id="comp" type="number" inputmode="decimal" min="0" max="36" step="1" value="0" /><span class="unit">salarii</span></span>
-              </label>
-            </div>
-            <p class="footnote">Le primești dacă sunt prevăzute în contractul individual sau colectiv de muncă, sau dacă le negociezi la plecare. Se plătesc odată cu lichidarea și se impozitează ca salariul: CAS, CASS și impozit.</p>
-            </div>
-          </details>
 
           <!-- Calendar -->
           <details class="fold" id="cal-fold">
