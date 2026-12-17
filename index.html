@@ -13,7 +13,7 @@
     <meta property="og:description" content="Cât primești la plecarea din firmă: salariul pe ultima lună și zilele de concediu neefectuate." />
     <meta property="og:locale" content="ro_RO" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Cpath d='M13 8H9.5A1.5 1.5 0 0 0 8 9.5v13A1.5 1.5 0 0 0 9.5 24H13M18 11l5 5-5 5M23 16H13' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="style.css?v=202612171420" />
+    <link rel="stylesheet" href="style.css?v=202612171422" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -70,22 +70,30 @@
           <p class="footnote" id="payday-note">Dacă pleci înainte de ziua de salariu, banii pe luna trecută nu i-ai primit încă și intră în lichidare. Completează ziua și comutatorul se setează singur.</p>
 
           <!-- Deduceri -->
-          <p class="section-title">Impozit și deduceri</p>
-          <div class="group">
-            <label class="row">
-              <span class="row-label">Persoane în întreținere</span>
-              <span class="row-input"><input id="dependents" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" /></span>
-            </label>
-            <label class="row">
-              <span class="row-label">Copii înscriși la școală <small>100 lei deducere pentru fiecare</small></span>
-              <span class="row-input"><input id="kids" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" /></span>
-            </label>
-            <label class="row">
-              <span class="row-label">Am sub 26 de ani</span>
-              <span class="switch"><input id="under26" type="checkbox" /><span class="knob"></span></span>
-            </label>
-          </div>
-          <p class="footnote">Din brut se rețin CAS 25%, CASS 10% și impozit 10%. Deducerea personală micșorează impozitul și se acordă doar dacă brutul lunii e cel mult salariul minim + 2.000 lei.</p>
+          <details class="fold" id="tax-fold">
+            <summary class="fold-head">
+              <span class="fold-title">Impozit și deduceri <small>opțional</small></span>
+              <span class="fold-sum" id="tax-sum">fără deduceri suplimentare</span>
+              <svg class="sym fold-chev" aria-hidden="true"><use href="#i-chev-r" /></svg>
+            </summary>
+            <div class="fold-body">
+            <div class="group">
+              <label class="row">
+                <span class="row-label">Persoane în întreținere</span>
+                <span class="row-input"><input id="dependents" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" /></span>
+              </label>
+              <label class="row">
+                <span class="row-label">Copii înscriși la școală <small>100 lei deducere pentru fiecare</small></span>
+                <span class="row-input"><input id="kids" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" /></span>
+              </label>
+              <label class="row">
+                <span class="row-label">Am sub 26 de ani</span>
+                <span class="switch"><input id="under26" type="checkbox" /><span class="knob"></span></span>
+              </label>
+            </div>
+            <p class="footnote">Din brut se rețin CAS 25%, CASS 10% și impozit 10%. Deducerea personală micșorează impozitul și se acordă doar dacă brutul lunii e cel mult salariul minim + 2.000 lei.</p>
+            </div>
+          </details>
 
           <!-- Perioadă -->
           <p class="section-title">Perioadă</p>
@@ -221,6 +229,6 @@
       <footer class="foot">Exit · calculator orientativ, fără valoare juridică · nimic nu se trimite pe server, totul se calculează în browser</footer>
     </div>
 
-    <script type="module" src="app.js?v=202612171420"></script>
+    <script type="module" src="app.js?v=202612171422"></script>
   </body>
 </html>

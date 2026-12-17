@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171420';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171422';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -26,6 +26,7 @@ function load() {
     for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) if (s[id] != null) $(id).value = s[id];
     $('prevUnpaid').checked = !!s.prevUnpaid;
     $('under26').checked = !!s.under26;
+    if (s.taxOpen) $('tax-fold').open = true;
     if (['same', 'next', 'period'].includes(s.paymonth)) $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'direct' ? 'direct' : 'calc';
@@ -35,7 +36,7 @@ function load() {
 }
 function save() {
   try {
-    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, paymonth: $('paymonth').value };
+    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, taxOpen: $('tax-fold').open, paymonth: $('paymonth').value };
     for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) s[id] = $(id).value;
     localStorage.setItem(STORE, JSON.stringify(s));
   } catch { /* stocarea poate lipsi (mod privat) */ }
@@ -316,6 +317,16 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     return;
   }
 
+  // rezumatul secțiunii „Impozit și deduceri” (vizibil când e închisă)
+  {
+    const dep = Math.max(0, Math.round(toNum($('dependents').value) || 0));
+    const kids = Math.max(0, Math.round(toNum($('kids').value) || 0));
+    const parts = [];
+    if (dep) parts.push(dep === 1 ? '1 persoană în întreținere' : `${dep} persoane în întreținere`);
+    if (kids) parts.push(kids === 1 ? '1 copil la școală' : `${kids} copii la școală`);
+    if ($('under26').checked) parts.push('sub 26 de ani');
+    $('tax-sum').textContent = parts.length ? parts.join(', ') : 'fără deduceri suplimentare';
+  }
   const r = compute({
     salary: net, salaryType: state.salaryType, end, start,
     dependents: Math.max(0, Math.round(toNum($('dependents').value) || 0)),
@@ -472,6 +483,8 @@ $('print').addEventListener('click', () => {
   try { window.print(); }
   catch { $('print-hint').textContent = 'Printarea nu e disponibilă aici. Deschide site-ul direct în browser.'; }
 });
+
+$('tax-fold').addEventListener('toggle', save);
 
 // ---------- Evenimente ----------
 // la click sau Tab într-o căsuță cu cifre, se selectează tot, ca ce scrii să înlocuiască valoarea veche

@@ -190,6 +190,24 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .row:has(input:focus) { background: color-mix(in srgb, var(--accent) 5%, var(--bg-2)); }
 .footnote { margin: 7px 16px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
 
+/* Secțiune care se deschide (Impozit și deduceri) */
+.fold { margin-top: 22px; }
+.fold-head {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px;
+  border-radius: 14px; background: var(--bg-2); cursor: pointer; list-style: none;
+}
+.fold-head::-webkit-details-marker { display: none; }
+.fold-head:hover { background: color-mix(in srgb, var(--bg-2) 100%, var(--label) 4%); }
+.fold-title { flex: 1; font-size: 17px; }
+.fold-title small { display: block; font-size: 13px; color: var(--label-2); }
+.fold-sum { font-size: 15px; color: var(--label-2); text-align: right; }
+.fold-chev { font-size: 13px; color: var(--label-3); transition: transform 0.25s var(--ease); }
+.fold[open] .fold-chev { transform: rotate(90deg); }
+.fold[open] .fold-head { border-radius: 14px 14px 0 0; box-shadow: inset 0 -0.5px 0 var(--separator); }
+.fold[open] .fold-body .group { border-radius: 0 0 14px 14px; }
+.fold[open] .fold-body { animation: fold-in 0.25s var(--ease); }
+@keyframes fold-in { from { opacity: 0; transform: translateY(-4px); } }
+
 /* Comutator ca în iOS */
 .row:has(.switch) { cursor: pointer; }
 .switch { position: relative; flex: none; width: 51px; height: 31px; }
