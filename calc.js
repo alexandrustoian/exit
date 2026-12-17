@@ -153,6 +153,7 @@ export function grossFromNet(net, y, m, o = {}) {
  * @param {number?} p.remainingOverride  dacă e completat, folosim direct aceste zile rămase
  * @param {string[]} p.unpaid     zile libere neplătite din luna finală (chei YYYY-MM-DD)
  * @param {boolean} p.prevUnpaid  salariul pe luna anterioară nu a fost încă plătit (manual)
+ * @param {number?} p.compSalaries  număr de salarii compensatorii (un salariu = salariul lunar de bază, fără bonusuri și sporuri)
  * @param {number?} p.payday      ziua lunii în care se plătește salariul (1–31); dacă e dat, decide automat
  * @param {'next'|'same'} p.payMonth  'next': în ziua de salariu primești banii pe luna anterioară (ex. pe 10);
  *                                    'same': primești banii pe luna curentă (ex. pe 28)
@@ -234,18 +235,26 @@ export function compute(p) {
   const dailyRateGross = (3 * gross) / totalWorkdays3;
   const leaveGross = dailyRateGross * remaining;
 
-  // 5) Taxele: salariul pe ultima lună și compensarea concediului se plătesc împreună,
-  //    în statul de plată al lunii încetării, deci se impozitează împreună.
-  const finalTaxes = salaryTaxes(finalGross + leaveGross, y, m, {
+  // 4b) Salariile compensatorii (din contractul individual sau colectiv de muncă):
+  //     fiecare = un salariu lunar brut de bază. Sunt venituri asimilate salariilor
+  //     (CAS, CASS și impozit) și se plătesc odată cu lichidarea.
+  const compSalaries = Math.max(0, Number(p.compSalaries) || 0);
+  const compGross = gross * compSalaries;
+
+  // 5) Taxele: salariul pe ultima lună, compensarea concediului și salariile compensatorii
+  //    se plătesc împreună, în statul de plată al lunii încetării, deci se impozitează împreună.
+  const paidTogether = finalGross + leaveGross + compGross;
+  const finalTaxes = salaryTaxes(paidTogether, y, m, {
     ...taxOpts, atMinWage, fraction: monthWorkdays ? workedDays / monthWorkdays : 0,
   });
-  const share = (part) => (finalGross + leaveGross > 0 ? (finalTaxes.net * part) / (finalGross + leaveGross) : 0);
+  const share = (part) => (paidTogether > 0 ? (finalTaxes.net * part) / paidTogether : 0);
   const finalMonthPay = share(finalGross);
   const leavePay = share(leaveGross);
+  const compPay = share(compGross);
   const prevMonthPay = prevTaxes ? prevTaxes.net : 0;
 
-  const totalGross = finalGross + leaveGross + prevGross;
-  const total = finalMonthPay + leavePay + prevMonthPay;
+  const totalGross = finalGross + leaveGross + compGross + prevGross;
+  const total = finalMonthPay + leavePay + compPay + prevMonthPay;
   const monthlyTaxes = salaryTaxes(gross, y, m, { ...taxOpts, atMinWage });
 
   return {
@@ -256,7 +265,7 @@ export function compute(p) {
     calendarDaysWorked, daysInYear, accruedExact, accrued,
     computedRemaining, remaining, useOverride,
     months, totalWorkdays3, dailyRateGross, dailyRate: remaining ? leavePay / remaining : dailyRateGross * (monthlyTaxes.net / gross || 0),
-    leaveGross, leavePay, finalTaxes,
+    leaveGross, leavePay, compSalaries, compGross, compPay, finalTaxes,
     totalGross, total, totalTaxes: totalGross - total,
   };
 }

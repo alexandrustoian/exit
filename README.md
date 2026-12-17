@@ -7,6 +7,7 @@ Calculează cât primești la plecarea dintr-o firmă din România:
 - **salariul pe ultima lună**, proporțional cu zilele lucrate (fără weekenduri, sărbători legale și zile libere neplătite);
 - **salariul pe luna anterioară**, dacă nu a fost încă plătit;
 - **compensarea concediului neefectuat**: media zilnică din ultimele 3 luni × zilele rămase (Codul muncii, art. 146 și 150).
+- **salariile compensatorii** (opțional): numărul de salarii × salariul lunar de bază, impozitate împreună cu lichidarea.
 
 Sărbătorile legale (art. 139) se calculează automat pentru orice an, inclusiv Paștele și Rusaliile ortodoxe.
 Datele rămân doar în browser (localStorage).

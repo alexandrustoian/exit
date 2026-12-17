@@ -16,7 +16,7 @@
     <meta property="og:description" content="Cât primești la plecarea din firmă: salariul pe ultima lună și zilele de concediu neefectuate." />
     <meta property="og:locale" content="ro_RO" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Cpath d='M13 8H9.5A1.5 1.5 0 0 0 8 9.5v13A1.5 1.5 0 0 0 9.5 24H13M18 11l5 5-5 5M23 16H13' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="style.css?v=202612171439" />
+    <link rel="stylesheet" href="style.css?v=202612171955" />
   </head>
   <body>
     <svg class="sprite" width="0" height="0" aria-hidden="true">
@@ -140,6 +140,24 @@
           </div>
           <p class="footnote" id="leave-note">Concediul pe anul în care pleci se calculează proporțional cu perioada lucrată. Minimul legal e de 20 de zile lucrătoare pe an.</p>
 
+          <!-- Salarii compensatorii -->
+          <details class="fold" id="comp-fold">
+            <summary class="fold-head">
+              <span class="fold-title">Salarii compensatorii <small>opțional</small></span>
+              <span class="fold-sum" id="comp-sum">fără</span>
+              <svg class="sym fold-chev" aria-hidden="true"><use href="#i-chev-r" /></svg>
+            </summary>
+            <div class="fold-body">
+            <div class="group">
+              <label class="row">
+                <span class="row-label">Număr de salarii compensatorii <small>un salariu lunar de bază, fără bonusuri și sporuri</small></span>
+                <span class="row-input"><input id="comp" type="number" inputmode="decimal" min="0" max="36" step="1" value="0" /><span class="unit">salarii</span></span>
+              </label>
+            </div>
+            <p class="footnote">Le primești dacă sunt prevăzute în contractul individual sau colectiv de muncă, sau dacă le negociezi la plecare. Se plătesc odată cu lichidarea și se impozitează ca salariul: CAS, CASS și impozit.</p>
+            </div>
+          </details>
+
           <!-- Calendar -->
           <details class="fold" id="cal-fold">
             <summary class="fold-head">
@@ -190,6 +208,10 @@
                 <div><span>Concediu neefectuat</span><small id="b-leave-detail"></small></div>
                 <span class="amt"><strong id="b-leave">0</strong><small id="b-leave-gross"></small></span>
               </div>
+              <div class="line" id="b-comp-row" hidden>
+                <div><span>Salarii compensatorii</span><small id="b-comp-detail"></small></div>
+                <span class="amt"><strong id="b-comp">0</strong><small id="b-comp-gross"></small></span>
+              </div>
             </div>
 
             <div class="breakdown taxes" id="tax-box" hidden>
@@ -221,6 +243,7 @@
               <li>Suma pe o zi de concediu este <b>media zilnică</b> a drepturilor salariale (salariu de bază, sporuri și indemnizații permanente) din <b>ultimele 3 luni</b> dinaintea lunii în care pleci (art. 150).</li>
               <li>Zilele de concediu neluate se pot reporta 18 luni. Dacă angajatorul nu ți-a dat posibilitatea să le iei, nu se pierd.</li>
               <li>Sărbătorile legale (art. 139) nu sunt zile lucrătoare și nu se scad din concediul de odihnă.</li>
+              <li>Salariile compensatorii nu sunt obligatorii prin lege: le primești dacă le prevede contractul individual sau colectiv de muncă, ori dacă le negociezi. Plătite de angajator, se impozitează ca salariul.</li>
               <li>Salariul pe ultima lună și compensarea concediului se plătesc împreună, deci se impozitează împreună (Codul fiscal: CAS 25%, CASS 10%, impozit 10% după deducerea personală, art. 77).</li>
             </ul>
             <p class="disclaimer">Calculul e orientativ. Presupune același salariu în ultimele 3 luni. Când introduci netul, brutul se deduce din regulile fiscale. Nu sunt incluse scutirile pe domenii (construcții, agricultură), sporurile, bonusurile sau alte rețineri. Salariul minim folosit: 4.325 lei (HG 146/2026), până la o nouă hotărâre pentru 2027. Suma exactă o stabilește departamentul de salarizare.</p>
@@ -240,6 +263,6 @@
       <footer class="foot">Exit · calculator orientativ, fără valoare juridică · datele nu se trimit nicăieri, calculul se face în browserul tău</footer>
     </div>
 
-    <script type="module" src="app.js?v=202612171439"></script>
+    <script type="module" src="app.js?v=202612171955"></script>
   </body>
 </html>

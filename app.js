@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171439';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171955';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -23,11 +23,12 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s) return false;
-    for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) if (s[id] != null) $(id).value = s[id];
+    for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining', 'comp']) if (s[id] != null) $(id).value = s[id];
     $('prevUnpaid').checked = !!s.prevUnpaid;
     $('under26').checked = !!s.under26;
     if (s.taxOpen) $('tax-fold').open = true;
     if (s.calOpen) $('cal-fold').open = true;
+    if (s.compOpen) $('comp-fold').open = true;
     if (['same', 'next', 'period'].includes(s.paymonth)) $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'calc' ? 'calc' : 'direct';
@@ -38,8 +39,8 @@ function load() {
 }
 function save() {
   try {
-    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, taxOpen: $('tax-fold').open, calOpen: $('cal-fold').open, paymonth: $('paymonth').value };
-    for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) s[id] = $(id).value;
+    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, taxOpen: $('tax-fold').open, calOpen: $('cal-fold').open, compOpen: $('comp-fold').open, paymonth: $('paymonth').value };
+    for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining', 'comp']) s[id] = $(id).value;
     localStorage.setItem(STORE, JSON.stringify(s));
   } catch { /* stocarea poate lipsi (mod privat) */ }
 }
@@ -333,11 +334,14 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     if ($('under26').checked) parts.push('sub 26 de ani');
     $('tax-sum').textContent = parts.length ? parts.join(', ') : 'fără deduceri suplimentare';
   }
+  const compN = Math.min(36, Math.max(0, toNum($('comp').value) || 0));
+  $('comp-sum').textContent = compN ? (compN === 1 ? '1 salariu' : `${num1.format(compN)} salarii`) : 'fără';
   const r = compute({
     salary: net, salaryType: state.salaryType, end, start,
     dependents: Math.max(0, Math.round(toNum($('dependents').value) || 0)),
     kids: Math.max(0, Math.round(toNum($('kids').value) || 0)),
     under26: $('under26').checked,
+    compSalaries: compN,
     annualDays: Math.max(0, toNum($('annual').value) || 0),
     takenDays: Math.max(0, toNum($('taken').value) || 0),
     carryDays: Math.max(0, toNum($('carry').value) || 0),
@@ -398,6 +402,10 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('b-final-gross').textContent = `brut ${lei.format(r.finalGross)} lei`;
   $('b-prev-gross').textContent = `brut ${lei.format(r.prevGross)} lei`;
   $('b-leave-gross').textContent = `brut ${lei.format(r.leaveGross)} lei`;
+  $('b-comp-row').hidden = !r.compSalaries;
+  $('b-comp').textContent = `${lei.format(r.compPay)} lei`;
+  $('b-comp-detail').textContent = `${r.compSalaries === 1 ? '1 salariu' : `${num1.format(r.compSalaries)} salarii`} × ${lei.format(r.gross)} lei brut`;
+  $('b-comp-gross').textContent = `brut ${lei.format(r.compGross)} lei`;
   $('t-net').textContent = `${lei.format(r.total)} lei`;
 
   $('s-worked').textContent = r.workedDays;
@@ -432,7 +440,12 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   steps.push(
     `Media zilnică brută din ${mNames.join(', ')}: 3 × ${lei.format(r.gross)} / ${r.totalWorkdays3} zile lucrătoare (${r.months.map((x) => x.workdays).join(' + ')}) = <b>${lei.format(r.dailyRateGross)} lei/zi</b>.`,
     `Compensare concediu: ${num1.format(r.remaining)} × ${lei.format(r.dailyRateGross)} = <b>${lei.format(r.leaveGross)} lei brut</b>.`,
-    `Salariul pe ${endMonth} și concediul se plătesc împreună: ${lei.format(ft.gross)} lei brut. ` +
+  );
+  if (r.compSalaries) steps.push(
+    `Salarii compensatorii: ${num1.format(r.compSalaries)} × ${lei.format(r.gross)} lei (salariul lunar de bază) = <b>${lei.format(r.compGross)} lei brut</b>.`,
+  );
+  steps.push(
+    `Salariul pe ${endMonth}${r.compSalaries ? ', concediul și salariile compensatorii' : ' și concediul'} se plătesc împreună: ${lei.format(ft.gross)} lei brut. ` +
       (ft.exempt ? `Din ei, ${lei.format(ft.exempt)} lei sunt netaxabili (facilitatea pentru salariul minim). ` : '') +
       `CAS ${lei.format(ft.cas)}, CASS ${lei.format(ft.cass)}, deducere personală ${lei.format(ft.dp.total)}, impozit 10% × ${lei.format(ft.taxable)} = ${lei.format(ft.tax)}. ` +
       `Rămân <b>${lei.format(ft.net)} lei net</b>.`,
@@ -459,6 +472,7 @@ function buildPrintSummary() {
   ];
   if (state.leaveMode === 'direct') rows.push(['Zile de concediu rămase', v('remaining') || '0']);
   else rows.push(['Zile de concediu pe an', v('annual') || '0'], ['Zile luate în anul curent', v('taken') || '0'], ['Zile reportate din anii trecuți', v('carry') || '0']);
+  rows.push(['Salarii compensatorii', dash(v('comp'))]);
   const unpaid = [...state.unpaid].sort().map((k) => shortDate(parseDate(k)));
   rows.push(['Zile libere neplătite marcate', unpaid.length ? unpaid.join(', ') : '-']);
 
@@ -494,6 +508,7 @@ $('print').addEventListener('click', () => {
 
 $('tax-fold').addEventListener('toggle', save);
 $('cal-fold').addEventListener('toggle', save);
+$('comp-fold').addEventListener('toggle', save);
 
 // ---------- Evenimente ----------
 // la click sau Tab într-o căsuță cu cifre, se selectează tot, ca ce scrii să înlocuiască valoarea veche
