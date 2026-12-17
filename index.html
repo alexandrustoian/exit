@@ -21,6 +21,7 @@
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
       <symbol id="i-restart" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.8h3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </svg>
 
@@ -29,6 +30,7 @@
         <div class="brand"><span class="brand-icon"><svg class="sym"><use href="#i-exit" /></svg></span><span>Exit</span></div>
         <h1>Calculator de lichidare</h1>
         <p class="subtitle">Cât primești când pleci din firmă: salariul pe ultima lună și banii pentru zilele de concediu pe care nu le-ai luat.</p>
+        <p class="privacy"><svg class="sym"><use href="#i-lock" /></svg><span><b>Datele tale nu se trimit nicăieri.</b> Totul se calculează direct în browser, fără server.</span></p>
       </header>
 
       <main class="layout">
@@ -134,6 +136,7 @@
           <ul class="holiday-list" id="holiday-list"></ul>
 
           <button class="btn btn-gray reset" id="reset" type="button"><svg class="sym"><use href="#i-restart" /></svg>Șterge datele</button>
+          <p class="footnote center">Ce completezi se păstrează doar pe acest dispozitiv, ca să nu reiei totul data viitoare. „Șterge datele” le elimină complet.</p>
         </form>
 
         <aside class="result-wrap">
@@ -196,7 +199,7 @@
         <svg class="sym"><use href="#i-fwd" /></svg>
       </a>
 
-      <footer class="foot">Exit · calculator orientativ, fără valoare juridică · datele rămân doar în browserul tău</footer>
+      <footer class="foot">Exit · calculator orientativ, fără valoare juridică · nimic nu se trimite pe server, totul se calculează în browser</footer>
     </div>
 
     <script type="module" src="app.js"></script>
