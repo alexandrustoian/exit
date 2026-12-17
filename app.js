@@ -169,9 +169,121 @@ for (const id of ['end', 'start']) {
     else { text.setAttribute('aria-invalid', String(text.value.length >= 8)); return; }
   });
   text.addEventListener('blur', () => { if (roToIso(text.value)) syncDateText(id); });
-  native.addEventListener('input', () => syncDateText(id));
-  native.addEventListener('change', () => { syncDateText(id); update(); });
 }
+
+
+// ---------- Calendar în stil iOS (zz.ll.aaaa) ----------
+const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString('ro-RO', { month: 'long' }));
+const picker = document.createElement('div');
+picker.className = 'picker'; picker.hidden = true;
+picker.setAttribute('role', 'dialog'); picker.setAttribute('aria-label', 'Alege data');
+document.body.append(picker);
+const pk = { id: null, btn: null, y: 0, m: 0, view: 'days' };
+
+function openPicker(btn) {
+  if (pk.btn === btn && !picker.hidden) return closePicker();
+  closePicker();
+  pk.btn = btn; pk.id = btn.dataset.for; pk.view = 'days';
+  const cur = parseDate($(pk.id).value) || (pk.id === 'start' ? parseDate($('end').value) : null) || new Date();
+  pk.y = cur.getFullYear(); pk.m = cur.getMonth();
+  btn.setAttribute('aria-expanded', 'true');
+  picker.hidden = false;
+  renderPicker();
+  placePicker();
+}
+function closePicker() {
+  if (pk.btn) pk.btn.setAttribute('aria-expanded', 'false');
+  picker.hidden = true; pk.btn = null;
+}
+function placePicker() {
+  const r = pk.btn.getBoundingClientRect();
+  const w = picker.offsetWidth;
+  let left = r.right + scrollX - w;
+  left = Math.max(scrollX + 12, Math.min(left, scrollX + document.documentElement.clientWidth - w - 12));
+  picker.style.left = `${left}px`;
+  picker.style.top = `${r.bottom + scrollY + 8}px`;
+}
+function choose(dt) {
+  $(pk.id).value = dt ? key(dt) : '';
+  syncDateText(pk.id);
+  const btn = pk.btn;
+  closePicker();
+  update();
+  btn.focus();
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function iconBtn(sym, label, fn) {
+  const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', label);
+  b.innerHTML = `<svg class="sym"><use href="#${sym}" /></svg>`;
+  b.addEventListener('click', fn); return b;
+}
+function renderPicker() {
+  picker.textContent = '';
+  const head = el('div', 'pk-head');
+  const title = el('button', 'pk-title'); title.type = 'button';
+  title.setAttribute('aria-expanded', String(pk.view === 'months'));
+  const label = pk.view === 'months' ? String(pk.y) : `${MONTHS[pk.m]} ${pk.y}`;
+  title.append(label[0].toUpperCase() + label.slice(1));
+  title.insertAdjacentHTML('beforeend', '<svg class="sym"><use href="#i-chev-r" /></svg>');
+  title.addEventListener('click', () => { pk.view = pk.view === 'days' ? 'months' : 'days'; renderPicker(); });
+  const step = (d) => () => {
+    if (pk.view === 'months') pk.y += d;
+    else { const n = new Date(pk.y, pk.m + d, 1); pk.y = n.getFullYear(); pk.m = n.getMonth(); }
+    renderPicker();
+  };
+  const nav = el('div', 'pk-nav');
+  nav.append(iconBtn('i-chev-l', pk.view === 'months' ? 'Anul anterior' : 'Luna anterioară', step(-1)),
+             iconBtn('i-chev-r', pk.view === 'months' ? 'Anul următor' : 'Luna următoare', step(1)));
+  head.append(title, nav);
+  picker.append(head);
+
+  const selected = $(pk.id).value;
+  if (pk.view === 'months') {
+    const grid = el('div', 'pk-months');
+    MONTHS.forEach((name, i) => {
+      const b = el('button', '', name.slice(0, 3)); b.type = 'button';
+      b.setAttribute('aria-label', `${name} ${pk.y}`);
+      if (selected && parseDate(selected).getFullYear() === pk.y && parseDate(selected).getMonth() === i) b.setAttribute('aria-selected', 'true');
+      b.addEventListener('click', () => { pk.m = i; pk.view = 'days'; renderPicker(); });
+      grid.append(b);
+    });
+    picker.append(grid);
+  } else {
+    const grid = el('div', 'pk-grid');
+    ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'].forEach((d) => grid.append(el('div', 'pk-dow', d)));
+    const offset = (new Date(pk.y, pk.m, 1).getDay() + 6) % 7;
+    for (let i = 0; i < offset; i++) grid.append(el('div'));
+    const t = new Date(); const todayKey = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
+    for (let d = 1; d <= daysInMonth(pk.y, pk.m); d++) {
+      const dt = day(pk.y, pk.m, d), k = key(dt), hol = holidayName(dt);
+      const b = el('button', 'pk-day', d); b.type = 'button';
+      if (isWeekend(dt)) b.classList.add('weekend');
+      if (hol) { b.classList.add('holiday'); b.title = hol; }
+      if (k === todayKey) b.classList.add('today');
+      if (k === selected) b.setAttribute('aria-selected', 'true');
+      b.setAttribute('aria-label', dt.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (hol ? `, ${hol}` : ''));
+      b.addEventListener('click', () => choose(dt));
+      grid.append(b);
+    }
+    picker.append(grid);
+  }
+  const foot = el('div', 'pk-foot');
+  const today = el('button', '', 'Azi'); today.type = 'button';
+  today.addEventListener('click', () => { const n = new Date(); choose(day(n.getFullYear(), n.getMonth(), n.getDate())); });
+  foot.append(today);
+  if (pk.id === 'start') {
+    const clear = el('button', 'pk-clear', 'Șterge'); clear.type = 'button';
+    clear.addEventListener('click', () => choose(null));
+    foot.append(clear);
+  }
+  picker.append(foot);
+}
+document.querySelectorAll('.cal-btn').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openPicker(b); }));
+document.addEventListener('pointerdown', (e) => {
+  if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('.cal-btn')) closePicker();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !picker.hidden) { const b = pk.btn; closePicker(); b?.focus(); } });
+addEventListener('resize', () => { if (!picker.hidden) placePicker(); });
 
 // ---------- Calcul + afișare ----------
 function update() {

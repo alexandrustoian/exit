@@ -115,6 +115,74 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 }
 .select-pill select option { color: var(--label); background: var(--bg-2); }
 .select-pill .sym { position: absolute; right: 9px; font-size: 13px; color: var(--label-2); pointer-events: none; }
+/* Dată în formatul zz.ll.aaaa, cu buton de calendar */
+.date-field { gap: 4px; }
+.row input.date-text {
+  width: 118px; border: 0; background: transparent; color: var(--blue); text-align: right; font-size: 17px;
+  font-variant-numeric: tabular-nums; padding: 6px 0; outline: none;
+}
+.row input.date-text::placeholder { color: var(--label-3); }
+.row input.date-text[aria-invalid='true'] { color: var(--red); }
+.cal-btn {
+  display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; padding: 0;
+  background: transparent; color: var(--blue); font-size: 19px; cursor: pointer; transition: background 0.15s;
+}
+.cal-btn:hover, .cal-btn[aria-expanded='true'] { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+
+/* Rândul opțional (data angajării): mai discret */
+.row.optional .row-label { color: var(--label-2); font-size: 16px; }
+.row.optional input.date-text { color: var(--label-2); }
+.row.optional input.date-text:focus { color: var(--blue); }
+.row.optional .cal-btn { color: var(--label-2); }
+
+/* Calendar în stil iOS */
+.picker {
+  position: absolute; z-index: 40; width: 312px; padding: 12px 12px 10px; border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-2) 96%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 14px 44px rgb(0 0 0 / 0.22), 0 0 0 0.5px var(--separator);
+  animation: menu-in 0.2s var(--ease); transform-origin: top right;
+}
+@keyframes menu-in { from { opacity: 0; transform: scale(0.94); } }
+.picker[hidden] { display: none; }
+.pk-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px 6px; }
+.pk-title {
+  display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 2px;
+  font-size: 17px; font-weight: 600; color: var(--label); cursor: pointer;
+}
+.pk-title .sym { font-size: 12px; color: var(--blue); transition: transform 0.2s var(--ease); }
+.pk-title[aria-expanded='true'] { color: var(--blue); }
+.pk-title[aria-expanded='true'] .sym { transform: rotate(90deg); }
+.pk-nav { display: flex; gap: 4px; }
+.pk-nav button {
+  display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--blue); font-size: 17px; cursor: pointer;
+}
+.pk-nav button:hover { background: var(--fill); }
+.pk-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.pk-dow { text-align: center; font-size: 12px; font-weight: 600; color: var(--label-3); text-transform: uppercase; padding: 2px 0 6px; }
+.pk-day {
+  justify-self: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent;
+  font-size: 17px; font-variant-numeric: tabular-nums; color: var(--label); cursor: pointer; transition: background 0.12s;
+}
+.pk-day:hover { background: var(--fill); }
+.pk-day.weekend { color: var(--label-2); }
+.pk-day.holiday { color: var(--orange); }
+.pk-day.today { color: var(--blue); font-weight: 600; }
+.pk-day[aria-selected='true'] { background: var(--blue); color: #fff; font-weight: 600; }
+.pk-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 0 2px; }
+.pk-months button {
+  height: 44px; border: 0; border-radius: 10px; background: var(--bg-3); color: var(--label);
+  font-size: 15px; cursor: pointer; text-transform: capitalize;
+}
+.pk-months button:hover { background: color-mix(in srgb, var(--bg-3) 100%, var(--label) 6%); }
+.pk-months button[aria-selected='true'] { background: var(--blue); color: #fff; font-weight: 600; }
+.pk-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--separator); }
+.pk-foot button { border: 0; background: none; color: var(--blue); font-size: 16px; padding: 6px; cursor: pointer; border-radius: 8px; }
+.pk-foot button:hover { background: var(--fill); }
+.pk-foot .pk-clear { color: var(--red); }
+@media (max-width: 400px) { .picker { width: calc(100vw - 24px); } .pk-day { width: 36px; height: 36px; } }
+
 .unit { color: var(--label-2); font-size: 15px; }
 .row:has(input:focus) { background: color-mix(in srgb, var(--blue) 6%, var(--bg-2)); }
 .footnote { margin: 7px 16px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
@@ -287,7 +355,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   :root { color-scheme: light; }
   html, body { background: #fff !important; color: #000; font-size: 11pt; }
   * { animation: none !important; transition: none !important; box-shadow: none !important; }
-  .form, .privacy, .mobile-total, .print-btn, .print-hint, .how-calc summary, .subtitle { display: none !important; }
+  .picker, .form, .privacy, .mobile-total, .print-btn, .print-hint, .how-calc summary, .subtitle { display: none !important; }
   .page { width: 100%; padding: 0; }
   .top { margin: 0 0 4mm; text-align: left; }
   h1 { font-size: 22pt; }

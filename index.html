@@ -25,6 +25,8 @@
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="i-chevrons" viewBox="0 0 24 24"><path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="14" width="10" height="6.5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-restart" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.8h3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </svg>
 
@@ -90,14 +92,14 @@
           <div class="group">
             <label class="row">
               <span class="row-label">Ultima zi de contract</span>
-              <span class="row-input date-field"><input id="end-text" class="date-text" type="text" inputmode="numeric" autocomplete="off" placeholder="zz.ll.aaaa" maxlength="10" aria-label="Data, în formatul zi.lună.an" /><span class="cal-btn" aria-hidden="true"><svg class="sym"><use href="#i-calendar" /></svg><input id="end" class="native-date" type="date" tabindex="-1" required /></span></span>
+              <span class="row-input date-field"><input id="end-text" class="date-text" type="text" inputmode="numeric" autocomplete="off" placeholder="zz.ll.aaaa" maxlength="10" aria-label="Data, în formatul zi.lună.an" /><button type="button" class="cal-btn" data-for="end" aria-label="Alege data din calendar" aria-haspopup="dialog" aria-expanded="false"><svg class="sym"><use href="#i-calendar" /></svg></button><input id="end" type="hidden" /></span>
             </label>
-            <label class="row">
-              <span class="row-label">Data angajării <small>opțional</small></span>
-              <span class="row-input date-field"><input id="start-text" class="date-text" type="text" inputmode="numeric" autocomplete="off" placeholder="zz.ll.aaaa" maxlength="10" aria-label="Data, în formatul zi.lună.an" /><span class="cal-btn" aria-hidden="true"><svg class="sym"><use href="#i-calendar" /></svg><input id="start" class="native-date" type="date" tabindex="-1" /></span></span>
+            <label class="row optional">
+              <span class="row-label">Data angajării <small>opțional, doar dacă te-ai angajat în anul plecării</small></span>
+              <span class="row-input date-field"><input id="start-text" class="date-text" type="text" inputmode="numeric" autocomplete="off" placeholder="zz.ll.aaaa" maxlength="10" aria-label="Data, în formatul zi.lună.an" /><button type="button" class="cal-btn" data-for="start" aria-label="Alege data din calendar" aria-haspopup="dialog" aria-expanded="false"><svg class="sym"><use href="#i-calendar" /></svg></button><input id="start" type="hidden" /></span>
             </label>
           </div>
-          <p class="footnote">Data angajării contează doar dacă te-ai angajat în anul sau luna în care pleci.</p>
+          <p class="footnote">Data angajării se completează doar în cazuri speciale: dacă te-ai angajat în anul în care pleci, concediul și salariul se calculează de la ea.</p>
 
           <!-- Concediu -->
           <p class="section-title">Concediu de odihnă</p>
