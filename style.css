@@ -279,7 +279,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 }
 .final-score {
   margin: 6px 0 0; text-align: center; font: 800 52px/1.05 var(--font-rounded); letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums; color: var(--blue); overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; color: var(--label); overflow-wrap: anywhere;
 }
 .final-score .cur { font-size: 0.45em; font-weight: 700; margin-left: 6px; letter-spacing: 0; }
 #total-sub { margin: 6px 0 18px; font-size: 15px; }
@@ -343,7 +343,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
     transition: opacity 0.25s var(--ease), transform 0.3s var(--ease);
   }
   .mobile-total .caption { flex: 1; }
-  .mobile-total strong { font: 800 22px/1 var(--font-rounded); color: var(--blue); font-variant-numeric: tabular-nums; }
+  .mobile-total strong { font: 800 22px/1 var(--font-rounded); color: var(--label); font-variant-numeric: tabular-nums; }
   .mobile-total .sym { color: var(--label-2); transform: rotate(90deg); }
   .mobile-total.away { opacity: 0; transform: translateY(20px); pointer-events: none; }
   .page { padding-bottom: 96px; }
