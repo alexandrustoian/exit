@@ -1,0 +1,36 @@
+# Exit · Calculator de lichidare
+
+Calculează cât primești la plecarea dintr-o firmă din România:
+
+- **salariul pe ultima lună**, proporțional cu zilele lucrate (fără weekenduri, sărbători legale și zile libere neplătite);
+- **salariul pe luna anterioară**, dacă nu a fost încă plătit;
+- **compensarea concediului neefectuat**: media zilnică din ultimele 3 luni × zilele rămase (Codul muncii, art. 146 și 150).
+
+Sărbătorile legale (art. 139) se calculează automat pentru orice an, inclusiv Paștele și Rusaliile ortodoxe.
+Datele rămân doar în browser (localStorage).
+
+## Fișiere
+
+| Fișier | Rol |
+| --- | --- |
+| `index.html` | pagina |
+| `style.css` | stilul (același limbaj vizual ca „Găsește țara”) |
+| `calc.js` | logica de calcul, fără DOM |
+| `app.js` | formularul, calendarul și afișarea |
+
+Nu e nevoie de build: sunt fișiere statice.
+
+## Publicare pe GitHub Pages
+
+1. Urcă fișierele în rădăcina ramurii `main`.
+2. Pe GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, alege `main` și `/ (root)`, apoi **Save**.
+3. După un minut, site-ul apare la `https://alexandrustoian.github.io/exit/`.
+
+## Rulare locală
+
+```bash
+python3 -m http.server 8000
+# apoi deschide http://localhost:8000
+```
+
+Calculul e orientativ și nu are valoare juridică.

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <title>Exit · Calculator de lichidare</title>
+    <meta name="claude:search" content="Calculator de lichidare pentru angajații din România: introduci salariul net, data plecării și zilele de concediu, iar pagina calculează salariul pe ultima lună și compensarea concediului neefectuat. Are un calendar al ultimei luni cu sărbătorile legale și zilele neplătite. Stil iOS, liste grupate, mod luminos și întunecat." />
+    <meta name="description" content="Calculează cât primești la plecarea din firmă: salariul pe ultima lună și compensarea zilelor de concediu neefectuate, după Codul muncii." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Exit · Calculator de lichidare" />
+    <meta property="og:description" content="Cât primești la plecarea din firmă: salariul pe ultima lună și zilele de concediu neefectuate." />
+    <meta property="og:locale" content="ro_RO" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Cpath d='M13 8H9.5A1.5 1.5 0 0 0 8 9.5v13A1.5 1.5 0 0 0 9.5 24H13M18 11l5 5-5 5M23 16H13' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H10M15 7.5l4.5 4.5-4.5 4.5M19.5 12H10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.8h3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
+
+    <div class="page">
+      <header class="top">
+        <div class="brand"><span class="brand-icon"><svg class="sym"><use href="#i-exit" /></svg></span><span>Exit</span></div>
+        <h1>Calculator de lichidare</h1>
+        <p class="subtitle">Cât primești când pleci din firmă: salariul pe ultima lună și banii pentru zilele de concediu pe care nu le-ai luat.</p>
+      </header>
+
+      <main class="layout">
+        <form class="form" id="form" autocomplete="off" novalidate>
+          <!-- Salariu -->
+          <p class="section-title">Salariu</p>
+          <div class="group">
+            <label class="row">
+              <span class="row-label">Salariu net lunar</span>
+              <span class="row-input"><input id="net" type="number" inputmode="decimal" min="0" step="1" placeholder="0" /><span class="unit">lei</span></span>
+            </label>
+            <label class="row">
+              <span class="row-label">Salariul pe luna trecută nu a fost încă plătit</span>
+              <span class="switch"><input id="prevUnpaid" type="checkbox" /><span class="knob"></span></span>
+            </label>
+          </div>
+          <p class="footnote">Bifează dacă pleci înainte de ziua de salariu și n-ai primit încă banii pe luna anterioară.</p>
+
+          <!-- Perioadă -->
+          <p class="section-title">Perioadă</p>
+          <div class="group">
+            <label class="row">
+              <span class="row-label">Ultima zi de contract</span>
+              <span class="row-input"><input id="end" type="date" required /></span>
+            </label>
+            <label class="row">
+              <span class="row-label">Data angajării <small>opțional</small></span>
+              <span class="row-input"><input id="start" type="date" /></span>
+            </label>
+          </div>
+          <p class="footnote">Data angajării contează doar dacă te-ai angajat în anul sau luna în care pleci.</p>
+
+          <!-- Concediu -->
+          <p class="section-title">Concediu de odihnă</p>
+          <div class="mode-picker" id="leave-mode" role="group" aria-label="Cum introduci zilele de concediu">
+            <button type="button" data-mode="calc" aria-pressed="true">Calculează-le</button>
+            <button type="button" data-mode="direct" aria-pressed="false">Știu câte am</button>
+          </div>
+          <div class="group" id="leave-calc">
+            <label class="row">
+              <span class="row-label">Zile de concediu pe an</span>
+              <span class="row-input"><input id="annual" type="number" inputmode="numeric" min="0" max="60" step="1" value="21" /><span class="unit">zile</span></span>
+            </label>
+            <label class="row">
+              <span class="row-label">Zile luate în anul curent</span>
+              <span class="row-input"><input id="taken" type="number" inputmode="numeric" min="0" step="1" value="0" /><span class="unit">zile</span></span>
+            </label>
+            <label class="row">
+              <span class="row-label">Zile rămase neluate din anii trecuți</span>
+              <span class="row-input"><input id="carry" type="number" inputmode="numeric" min="0" step="1" value="0" /><span class="unit">zile</span></span>
+            </label>
+          </div>
+          <div class="group" id="leave-direct" hidden>
+            <label class="row">
+              <span class="row-label">Zile de concediu rămase neluate</span>
+              <span class="row-input"><input id="remaining" type="number" inputmode="numeric" min="0" step="1" value="0" /><span class="unit">zile</span></span>
+            </label>
+          </div>
+          <p class="footnote" id="leave-note">Concediul pe anul în care pleci se calculează proporțional cu perioada lucrată. Minimul legal e de 20 de zile lucrătoare pe an.</p>
+
+          <!-- Calendar -->
+          <p class="section-title">Calendarul ultimei luni</p>
+          <div class="group calendar-card">
+            <div class="cal-head">
+              <strong id="cal-title">—</strong>
+              <span class="cal-sub" id="cal-sub"></span>
+            </div>
+            <div class="cal" id="cal" role="grid" aria-label="Calendarul ultimei luni"></div>
+            <div class="legend">
+              <span><i class="dot worked"></i>Lucrată</span>
+              <span><i class="dot holiday"></i>Sărbătoare legală</span>
+              <span><i class="dot unpaid"></i>Liberă neplătită</span>
+              <span><i class="dot off"></i>Weekend / după plecare</span>
+            </div>
+          </div>
+          <p class="footnote">Atinge o zi lucrată ca s-o marchezi zi liberă neplătită (concediu fără plată, absență). Sărbătorile legale sunt marcate automat și nu intră în zilele lucrătoare ale lunii.</p>
+          <ul class="holiday-list" id="holiday-list"></ul>
+
+          <button class="btn btn-gray reset" id="reset" type="button"><svg class="sym"><use href="#i-restart" /></svg>Șterge datele</button>
+        </form>
+
+        <aside class="result-wrap">
+          <section class="result" id="result" aria-live="polite">
+            <p class="caption center">Total lichidare (net, estimativ)</p>
+            <p class="final-score" id="total">—</p>
+            <p class="center secondary" id="total-sub">Completează salariul și data plecării.</p>
+
+            <div class="breakdown" id="breakdown" hidden>
+              <div class="line">
+                <div><span>Salariu pe ultima lună</span><small id="b-final-detail"></small></div>
+                <strong id="b-final">0</strong>
+              </div>
+              <div class="line" id="b-prev-row" hidden>
+                <div><span>Salariu pe luna anterioară</span><small>neplătit încă</small></div>
+                <strong id="b-prev">0</strong>
+              </div>
+              <div class="line">
+                <div><span>Concediu neefectuat</span><small id="b-leave-detail"></small></div>
+                <strong id="b-leave">0</strong>
+              </div>
+            </div>
+
+            <div class="stat-grid" id="stats" hidden>
+              <div><span id="s-worked">0</span><small>zile plătite</small></div>
+              <div><span id="s-leave">0</span><small>zile CO</small></div>
+              <div><span id="s-rate">0</span><small>lei / zi CO</small></div>
+            </div>
+
+            <details class="how-calc" id="how" hidden>
+              <summary>Cum am calculat</summary>
+              <ol id="how-list"></ol>
+            </details>
+          </section>
+
+          <section class="legal">
+            <p class="section-title"><svg class="sym"><use href="#i-info" /></svg> Ce spune legea</p>
+            <ul class="how-list">
+              <li>Concediul neefectuat se plătește în bani <b>doar la încetarea contractului</b> (Codul muncii, art. 146 alin. 4).</li>
+              <li>Suma pe o zi de concediu este <b>media zilnică</b> a drepturilor salariale (salariu de bază, sporuri și indemnizații permanente) din <b>ultimele 3 luni</b> dinaintea lunii în care pleci (art. 150).</li>
+              <li>Zilele de concediu neluate se pot reporta 18 luni. Dacă angajatorul nu ți-a dat posibilitatea să le iei, nu se pierd.</li>
+              <li>Sărbătorile legale (art. 139) nu sunt zile lucrătoare și nu se scad din concediul de odihnă.</li>
+            </ul>
+            <p class="disclaimer">Calculul e orientativ. Legea se aplică pe salariul brut, iar aici pornim de la net, presupunând același salariu în ultimele luni. Suma exactă o stabilește departamentul de salarizare, care poate include și sporuri, bonusuri sau rețineri.</p>
+          </section>
+        </aside>
+      </main>
+
+      <a class="mobile-total" id="mobile-total" href="#result" hidden>
+        <span class="caption">Total lichidare</span>
+        <strong id="mobile-total-value">—</strong>
+        <svg class="sym"><use href="#i-fwd" /></svg>
+      </a>
+
+      <footer class="foot">Exit · calculator orientativ, fără valoare juridică · datele rămân doar în browserul tău</footer>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
