@@ -5,6 +5,9 @@
   color-scheme: light dark;
 
   --blue: light-dark(#007aff, #0a84ff);
+  /* culoarea de accent: negru în modul luminos, alb în cel întunecat */
+  --accent: var(--label);
+  --on-accent: var(--bg-2);
   --green: light-dark(#34c759, #30d158);
   --red: light-dark(#ff3b30, #ff453a);
   --orange: light-dark(#ff9500, #ff9f0a);
@@ -38,7 +41,7 @@ body {
   -webkit-font-smoothing: antialiased; letter-spacing: -0.01em;
 }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
 .sym { width: 1em; height: 1em; flex: none; }
@@ -58,7 +61,7 @@ button, input { font: inherit; color: inherit; }
 }
 .brand-icon {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
-  background: var(--blue); color: #fff; font-size: 18px;
+  background: var(--accent); color: #fff; font-size: 18px;
 }
 h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
 .subtitle { margin: 10px auto 0; color: var(--label-2); font-size: 17px; max-width: 520px; }
@@ -98,8 +101,8 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 }
 .row input[type='number'] { width: 110px; -moz-appearance: textfield; appearance: textfield; }
 .row input[type='number']::-webkit-inner-spin-button, .row input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.row input[type='date'] { min-width: 140px; color: var(--blue); }
-.row input:focus { color: var(--blue); }
+.row input[type='date'] { min-width: 140px; color: var(--accent); }
+.row input:focus { color: var(--accent); }
 .row input::placeholder { color: var(--label-3); }
 /* Meniu derulant ca pop-up button din iOS: pastilă gri cu valoarea și săgeți sus-jos */
 .select-pill {
@@ -107,7 +110,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   transition: background 0.15s;
 }
 .select-pill:hover { background: color-mix(in srgb, var(--fill) 100%, var(--label) 6%); }
-.select-pill:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 40%, transparent); }
+.select-pill:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
 .select-pill select {
   -webkit-appearance: none; appearance: none; border: 0; outline: none; background: transparent;
   color: var(--label); font-size: 15px; font-weight: 500; line-height: 1.2;
@@ -118,21 +121,21 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 /* Dată în formatul zz.ll.aaaa, cu buton de calendar */
 .date-field { gap: 4px; }
 .row input.date-text {
-  width: 118px; border: 0; background: transparent; color: var(--blue); text-align: right; font-size: 17px;
+  width: 118px; border: 0; background: transparent; color: var(--accent); text-align: right; font-size: 17px;
   font-variant-numeric: tabular-nums; padding: 6px 0; outline: none;
 }
 .row input.date-text::placeholder { color: var(--label-3); }
 .row input.date-text[aria-invalid='true'] { color: var(--red); }
 .cal-btn {
   display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; padding: 0;
-  background: transparent; color: var(--blue); font-size: 19px; cursor: pointer; transition: background 0.15s;
+  background: transparent; color: var(--accent); font-size: 19px; cursor: pointer; transition: background 0.15s;
 }
-.cal-btn:hover, .cal-btn[aria-expanded='true'] { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.cal-btn:hover, .cal-btn[aria-expanded='true'] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* Rândul opțional (data angajării): mai discret */
 .row.optional .row-label { color: var(--label-2); font-size: 16px; }
 .row.optional input.date-text { color: var(--label-2); }
-.row.optional input.date-text:focus { color: var(--blue); }
+.row.optional input.date-text:focus { color: var(--accent); }
 .row.optional .cal-btn { color: var(--label-2); }
 
 /* Calendar în stil iOS */
@@ -150,13 +153,13 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 2px;
   font-size: 17px; font-weight: 600; color: var(--label); cursor: pointer;
 }
-.pk-title .sym { font-size: 12px; color: var(--blue); transition: transform 0.2s var(--ease); }
-.pk-title[aria-expanded='true'] { color: var(--blue); }
+.pk-title .sym { font-size: 12px; color: var(--accent); transition: transform 0.2s var(--ease); }
+.pk-title[aria-expanded='true'] { color: var(--accent); }
 .pk-title[aria-expanded='true'] .sym { transform: rotate(90deg); }
 .pk-nav { display: flex; gap: 4px; }
 .pk-nav button {
   display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%;
-  background: transparent; color: var(--blue); font-size: 17px; cursor: pointer;
+  background: transparent; color: var(--accent); font-size: 17px; cursor: pointer;
 }
 .pk-nav button:hover { background: var(--fill); }
 .pk-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
@@ -168,23 +171,23 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .pk-day:hover { background: var(--fill); }
 .pk-day.weekend { color: var(--label-2); }
 .pk-day.holiday { color: var(--orange); }
-.pk-day.today { color: var(--blue); font-weight: 600; }
-.pk-day[aria-selected='true'] { background: var(--blue); color: #fff; font-weight: 600; }
+.pk-day.today { color: var(--label); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--label-3); }
+.pk-day[aria-selected='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: none; }
 .pk-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 0 2px; }
 .pk-months button {
   height: 44px; border: 0; border-radius: 10px; background: var(--bg-3); color: var(--label);
   font-size: 15px; cursor: pointer; text-transform: capitalize;
 }
 .pk-months button:hover { background: color-mix(in srgb, var(--bg-3) 100%, var(--label) 6%); }
-.pk-months button[aria-selected='true'] { background: var(--blue); color: #fff; font-weight: 600; }
+.pk-months button[aria-selected='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .pk-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--separator); }
-.pk-foot button { border: 0; background: none; color: var(--blue); font-size: 16px; padding: 6px; cursor: pointer; border-radius: 8px; }
+.pk-foot button { border: 0; background: none; color: var(--accent); font-size: 16px; padding: 6px; cursor: pointer; border-radius: 8px; }
 .pk-foot button:hover { background: var(--fill); }
 .pk-foot .pk-clear { color: var(--red); }
 @media (max-width: 400px) { .picker { width: calc(100vw - 24px); } .pk-day { width: 36px; height: 36px; } }
 
 .unit { color: var(--label-2); font-size: 15px; }
-.row:has(input:focus) { background: color-mix(in srgb, var(--blue) 6%, var(--bg-2)); }
+.row:has(input:focus) { background: color-mix(in srgb, var(--accent) 5%, var(--bg-2)); }
 .footnote { margin: 7px 16px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
 
 /* Comutator ca în iOS */
@@ -206,7 +209,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .row.auto .row-label { color: var(--label-2); }
 .switch input:disabled { cursor: default; }
 .switch input:disabled + .knob { opacity: 0.6; }
-.switch input:focus-visible + .knob { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 2px; }
+.switch input:focus-visible + .knob { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 
 /* Control segmentat */
 .mode-picker {
@@ -234,13 +237,13 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   font: 600 16px/1 var(--font-rounded); font-variant-numeric: tabular-nums; background: transparent; color: var(--label-3);
   cursor: default; transition: transform 0.12s var(--ease), background 0.15s;
 }
-.cal button.worked { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); cursor: pointer; }
-.cal button.worked:hover { background: color-mix(in srgb, var(--blue) 22%, transparent); }
+.cal button.worked { background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent); cursor: pointer; }
+.cal button.worked:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .cal button.unpaid { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); cursor: pointer; text-decoration: line-through; }
 .cal button.holiday { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
 .cal button.weekend { color: var(--label-3); }
 .cal button.end::after {
-  content: ''; position: absolute; inset: -2px; border-radius: 12px; border: 2px solid var(--blue);
+  content: ''; position: absolute; inset: -2px; border-radius: 12px; border: 2px solid var(--accent);
 }
 .cal button.worked:active, .cal button.unpaid:active { transform: scale(0.92); }
 .cal .empty { aspect-ratio: 1; }
@@ -249,7 +252,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 4px 0; font-size: 13px; color: var(--label-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.dot.worked { background: color-mix(in srgb, var(--blue) 40%, transparent); }
+.dot.worked { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 .dot.holiday { background: color-mix(in srgb, var(--orange) 55%, transparent); }
 .dot.unpaid { background: color-mix(in srgb, var(--red) 45%, transparent); }
 .dot.off { background: var(--fill); }
@@ -309,7 +312,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .stat-grid small { color: var(--label-2); font-size: 12px; }
 
 .how-calc { border-top: 0.5px solid var(--separator); padding-top: 12px; }
-.how-calc summary { cursor: pointer; color: var(--blue); font-size: 16px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
+.how-calc summary { cursor: pointer; color: var(--accent); font-size: 16px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
 .how-calc summary::-webkit-details-marker { display: none; }
 .how-calc summary::after { content: '›'; font-size: 20px; line-height: 1; transition: transform 0.2s var(--ease); }
 .how-calc[open] summary::after { transform: rotate(90deg); }
