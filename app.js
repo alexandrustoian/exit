@@ -26,7 +26,7 @@ function load() {
     for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) if (s[id] != null) $(id).value = s[id];
     $('prevUnpaid').checked = !!s.prevUnpaid;
     $('under26').checked = !!s.under26;
-    if (s.paymonth === 'same' || s.paymonth === 'next') $('paymonth').value = s.paymonth;
+    if (['same', 'next', 'period'].includes(s.paymonth)) $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'direct' ? 'direct' : 'calc';
     state.unpaid = new Set(s.unpaid || []);
@@ -119,6 +119,14 @@ function holidaysOnWeekdays(dt) {
   for (let d = 1; d <= daysInMonth(dt.getFullYear(), dt.getMonth()); d++) {
     const x = day(dt.getFullYear(), dt.getMonth(), d);
     if (!isWeekend(x) && holidayName(x)) out.push(`${d} ${x.toLocaleDateString('ro-RO', { month: 'long' })}`);
+  }
+  return out;
+}
+
+function periodHolidays(a, b) {
+  const out = [];
+  for (let x = a; x <= b; x = day(x.getFullYear(), x.getMonth(), x.getDate() + 1)) {
+    if (!isWeekend(x) && holidayName(x)) out.push(shortDate(x));
   }
   return out;
 }
@@ -220,7 +228,9 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('paymonth-row').hidden = !r.prevAuto;
   $('payday-note').textContent = !r.prevAuto
     ? 'Completează ziua de salariu și alege pe ce lună primești banii atunci. Comutatorul se setează singur.'
-    : r.sameMonth
+    : r.periodMode
+      ? `Salariul se calculează pe perioada dintre două zile de salariu. Ultima ta perioadă: ${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)}, cu ${r.monthWorkdays} zile lucrătoare. Perioada anterioară ți s-a plătit deja.`
+      : r.sameMonth
       ? `Primești salariul pe luna curentă, deci pe ${pmName} l-ai luat deja (pe ${r.paydayThisMonth} ${pmName}). Salariul pe ${endMonthName} intră în lichidare.`
       : r.prevOwed
         ? `Pleci pe ${end.getDate()}, înainte de ziua de salariu (${r.paydayThisMonth}), deci salariul pe ${pmName} nu l-ai primit încă și intră în lichidare.`
@@ -240,10 +250,12 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('t-dp').textContent = dpTotal ? `după deducere personală de ${lei.format(dpTotal)} lei` : 'fără deducere personală (brut peste plafon)';
   $('mobile-total-value').textContent = `${lei.format(r.total)} lei`;
   $('total-sub').textContent = `la plecarea din ${shortDate(end)} ${end.getFullYear()}`;
-  $('cal-sub').textContent = `${r.workedDays} lucrate din ${r.monthWorkdays} zile lucrătoare`;
+  $('cal-sub').textContent = r.periodMode
+    ? `${r.workedDays} lucrate din ${r.monthWorkdays} (${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)})`
+    : `${r.workedDays} lucrate din ${r.monthWorkdays} zile lucrătoare`;
 
   $('b-final').textContent = `${lei.format(r.finalMonthPay)} lei`;
-  $('b-final-detail').textContent = `brut ${lei.format(r.finalGross)} · ${plural(r.workedDays, 'zi lucrată', 'zile lucrate')} din ${r.monthWorkdays} lucrătoare` +
+  $('b-final-detail').textContent = `brut ${lei.format(r.finalGross)} · ${plural(r.workedDays, 'zi lucrată', 'zile lucrate')} din ${r.monthWorkdays} lucrătoare${r.periodMode ? ` (${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)})` : ''}` +
     (r.unpaidDays ? `, ${plural(r.unpaidDays, 'zi neplătită', 'zile neplătite')}` : '');
   $('b-prev-row').hidden = !r.prevMonthPay;
   $('b-prev-label').textContent = `Salariu pe ${pmName}`;
@@ -265,7 +277,9 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     isGross
       ? `Pornim de la salariul brut de <b>${lei.format(r.gross)} lei</b> (≈ ${lei.format(r.monthlyNet)} lei net pe o lună întreagă).`
       : `Salariul net de ${lei.format(net)} lei corespunde unui brut de <b>${lei.format(r.gross)} lei</b>. Legea calculează totul pe brut.`,
-    `Salariul se calculează pe luna calendaristică (1–${daysInMonth(end.getFullYear(), end.getMonth())} ${endMonth}), indiferent de ziua de plată. ${endMonth[0].toUpperCase() + endMonth.slice(1)} are <b>${r.monthWorkdays}</b> zile lucrătoare: ${weekdayCount(end)} zile de luni până vineri${holidaysOnWeekdays(end).length ? `, minus ${holidaysOnWeekdays(end).length === 1 ? 'sărbătoarea legală' : 'sărbătorile legale'} din ${holidaysOnWeekdays(end).join(' și ')}` : ''}. Ai lucrat <b>${r.workedDays}</b>, deci brutul pe ultima lună e ${lei.format(r.gross)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalGross)} lei</b>.`,
+    r.periodMode
+      ? `Salariul se calculează pe perioada dintre două zile de salariu, ${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)}, care are <b>${r.monthWorkdays}</b> zile lucrătoare (fără weekenduri${periodHolidays(r.periodStart, r.periodEnd).length ? ` și sărbătorile legale din ${periodHolidays(r.periodStart, r.periodEnd).join(', ')}` : ''}). Ai lucrat <b>${r.workedDays}</b>, deci brutul pe ultima perioadă e ${lei.format(r.gross)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalGross)} lei</b>.`
+      : `Salariul se calculează pe luna calendaristică (1–${daysInMonth(end.getFullYear(), end.getMonth())} ${endMonth}), indiferent de ziua de plată. ${endMonth[0].toUpperCase() + endMonth.slice(1)} are <b>${r.monthWorkdays}</b> zile lucrătoare: ${weekdayCount(end)} zile de luni până vineri${holidaysOnWeekdays(end).length ? `, minus ${holidaysOnWeekdays(end).length === 1 ? 'sărbătoarea legală' : 'sărbătorile legale'} din ${holidaysOnWeekdays(end).join(' și ')}` : ''}. Ai lucrat <b>${r.workedDays}</b>, deci brutul pe ultima lună e ${lei.format(r.gross)} × ${r.workedDays} / ${r.monthWorkdays} = <b>${lei.format(r.finalGross)} lei</b>.`,
   ];
   if (r.prevMonthPay) steps.push(
     (r.prevAuto ? `Pleci înainte de ziua de salariu (${r.paydayThisMonth}), deci se adaugă salariul pe ${pmName}` : `Se adaugă salariul pe ${pmName}, neplătit încă`) +

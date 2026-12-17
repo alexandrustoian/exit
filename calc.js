@@ -165,11 +165,20 @@ export function compute(p) {
   const gross = p.salaryType === 'gross' ? p.salary : grossFromNet(p.salary, y, m, taxOpts);
   const atMinWage = Math.abs(gross - minWage(y, m)) < 0.5;
 
-  const monthStart = day(y, m, 1);
-  const from = p.start && p.start > monthStart ? p.start : monthStart;
+  // Perioada pentru care se calculează ultimul salariu: luna calendaristică sau,
+  // dacă firma lucrează așa, intervalul dintre două zile de salariu (ex. 29 nov.–28 dec.).
+  const pdValid = Number.isInteger(p.payday) && p.payday >= 1 && p.payday <= 31;
+  const periodMode = p.payMonth === 'period' && pdValid;
+  const pdOf = (yy, mm) => { const d = new Date(yy, mm, 1, 12); return day(d.getFullYear(), d.getMonth(), Math.min(p.payday, daysInMonth(d.getFullYear(), d.getMonth()))); };
+  let periodStart = day(y, m, 1), periodEnd = day(y, m, daysInMonth(y, m));
+  if (periodMode) {
+    if (p.end <= pdOf(y, m)) { periodStart = addDays(pdOf(y, m - 1), 1); periodEnd = pdOf(y, m); }
+    else { periodStart = addDays(pdOf(y, m), 1); periodEnd = pdOf(y, m + 1); }
+  }
+  const from = p.start && p.start > periodStart ? p.start : periodStart;
 
   // 1) Salariul pentru luna încetării, proporțional cu zilele lucrătoare
-  const monthWorkdays = workdaysInMonth(y, m);
+  const monthWorkdays = workdaysBetween(periodStart, periodEnd);
   const unpaidSet = new Set(p.unpaid || []);
   let workedDays = 0, unpaidDays = 0;
   for (let dt = from; dt <= p.end; dt = addDays(dt, 1)) {
@@ -193,7 +202,8 @@ export function compute(p) {
   // Dacă salariul se plătește în aceeași lună, luna anterioară a fost plătită în ziua ei de salariu,
   // deci înainte de plecare; salariul pe luna plecării intră oricum în lichidare.
   const sameMonth = p.payMonth === 'same';
-  const prevOwed = workedPrevMonth && (paydayValid ? !sameMonth && p.end.getDate() < paydayThisMonth : !!p.prevUnpaid);
+  // cu perioada dintre zilele de salariu, perioada anterioară s-a plătit în ziua ei de salariu, înainte de plecare
+  const prevOwed = workedPrevMonth && (paydayValid ? !sameMonth && !periodMode && p.end.getDate() < paydayThisMonth : !!p.prevUnpaid);
   let prevGross = 0, prevWorked = 0, prevWorkdays = 0, prevTaxes = null;
   if (prevOwed) {
     prevWorkdays = workdaysInMonth(py, pmm);
@@ -240,7 +250,7 @@ export function compute(p) {
 
   return {
     gross, monthlyNet: monthlyTaxes.net, monthlyTaxes, atMinWage, minWage: minWage(y, m),
-    monthWorkdays, workedDays, unpaidDays, finalGross, finalMonthPay,
+    monthWorkdays, workedDays, unpaidDays, finalGross, finalMonthPay, periodMode, periodStart, periodEnd,
     prevMonthPay, prevGross, prevTaxes, prevOwed, prevAuto, sameMonth, prevWorked, prevWorkdays, paydayThisMonth,
     prevMonth: { y: py, m: pmm },
     calendarDaysWorked, daysInYear, accruedExact, accrued,

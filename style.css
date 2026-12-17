@@ -103,7 +103,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .row input::placeholder { color: var(--label-3); }
 .row select {
   border: 0; background: transparent; color: var(--blue); font-size: 17px; text-align: right; text-align-last: right;
-  padding: 6px 0; cursor: pointer; outline: none; max-width: 160px;
+  padding: 6px 0; cursor: pointer; outline: none; max-width: 210px;
 }
 .row select option { color: var(--label); background: var(--bg-2); }
 /* Dată în formatul zz.ll.aaaa, cu un buton de calendar (câmpul nativ e invizibil, întins peste buton) */
