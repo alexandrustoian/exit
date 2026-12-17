@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171422';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171424';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -27,6 +27,7 @@ function load() {
     $('prevUnpaid').checked = !!s.prevUnpaid;
     $('under26').checked = !!s.under26;
     if (s.taxOpen) $('tax-fold').open = true;
+    if (s.calOpen) $('cal-fold').open = true;
     if (['same', 'next', 'period'].includes(s.paymonth)) $('paymonth').value = s.paymonth;
     state.salaryType = s.salaryType === 'gross' ? 'gross' : 'net';
     state.leaveMode = s.leaveMode === 'direct' ? 'direct' : 'calc';
@@ -36,7 +37,7 @@ function load() {
 }
 function save() {
   try {
-    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, taxOpen: $('tax-fold').open, paymonth: $('paymonth').value };
+    const s = { leaveMode: state.leaveMode, salaryType: state.salaryType, unpaid: [...state.unpaid], prevUnpaid: $('prevUnpaid').checked, under26: $('under26').checked, taxOpen: $('tax-fold').open, calOpen: $('cal-fold').open, paymonth: $('paymonth').value };
     for (const id of ['net', 'payday', 'dependents', 'kids', 'end', 'start', 'annual', 'taken', 'carry', 'remaining']) s[id] = $(id).value;
     localStorage.setItem(STORE, JSON.stringify(s));
   } catch { /* stocarea poate lipsi (mod privat) */ }
@@ -314,6 +315,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
     $('total-sub').textContent = !(net > 0) ? 'Completează salariul și data plecării.' : 'Alege ultima zi de contract.';
     $('salary-hint').textContent = 'din contract, fără bonusuri';
     $('cal-sub').textContent = '';
+    $('cal-fold-sum').textContent = '';
     return;
   }
 
@@ -374,6 +376,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('t-dp').textContent = dpTotal ? `după deducere personală de ${lei.format(dpTotal)} lei` : 'fără deducere personală (brut peste plafon)';
   $('mobile-total-value').textContent = `${lei.format(r.total)} lei`;
   $('total-sub').textContent = `la plecarea din ${shortDate(end)} ${end.getFullYear()}`;
+  $('cal-fold-sum').textContent = `${r.workedDays} din ${r.monthWorkdays} zile` + (r.unpaidDays ? ` · ${r.unpaidDays} neplătit${r.unpaidDays === 1 ? 'ă' : 'e'}` : '');
   $('cal-sub').textContent = r.periodMode
     ? `${r.workedDays} lucrate din ${r.monthWorkdays} (${shortDate(r.periodStart)} – ${shortDate(r.periodEnd)})`
     : `${r.workedDays} lucrate din ${r.monthWorkdays} zile lucrătoare`;
@@ -485,6 +488,7 @@ $('print').addEventListener('click', () => {
 });
 
 $('tax-fold').addEventListener('toggle', save);
+$('cal-fold').addEventListener('toggle', save);
 
 // ---------- Evenimente ----------
 // la click sau Tab într-o căsuță cu cifre, se selectează tot, ca ce scrii să înlocuiască valoarea veche

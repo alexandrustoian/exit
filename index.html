@@ -13,7 +13,7 @@
     <meta property="og:description" content="Cât primești la plecarea din firmă: salariul pe ultima lună și zilele de concediu neefectuate." />
     <meta property="og:locale" content="ro_RO" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Cpath d='M13 8H9.5A1.5 1.5 0 0 0 8 9.5v13A1.5 1.5 0 0 0 9.5 24H13M18 11l5 5-5 5M23 16H13' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="style.css?v=202612171422" />
+    <link rel="stylesheet" href="style.css?v=202612171424" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -138,22 +138,30 @@
           <p class="footnote" id="leave-note">Concediul pe anul în care pleci se calculează proporțional cu perioada lucrată. Minimul legal e de 20 de zile lucrătoare pe an.</p>
 
           <!-- Calendar -->
-          <p class="section-title">Calendarul ultimei luni</p>
-          <div class="group calendar-card">
-            <div class="cal-head">
-              <strong id="cal-title">—</strong>
-              <span class="cal-sub" id="cal-sub"></span>
+          <details class="fold" id="cal-fold">
+            <summary class="fold-head">
+              <span class="fold-title">Calendarul ultimei luni <small>opțional: marchează zilele libere neplătite</small></span>
+              <span class="fold-sum" id="cal-fold-sum"></span>
+              <svg class="sym fold-chev" aria-hidden="true"><use href="#i-chev-r" /></svg>
+            </summary>
+            <div class="fold-body">
+            <div class="group calendar-card">
+              <div class="cal-head">
+                <strong id="cal-title">—</strong>
+                <span class="cal-sub" id="cal-sub"></span>
+              </div>
+              <div class="cal" id="cal" role="grid" aria-label="Calendarul ultimei luni"></div>
+              <div class="legend">
+                <span><i class="dot worked"></i>Lucrată</span>
+                <span><i class="dot holiday"></i>Sărbătoare legală</span>
+                <span><i class="dot unpaid"></i>Liberă neplătită</span>
+                <span><i class="dot off"></i>Weekend / după plecare</span>
+              </div>
             </div>
-            <div class="cal" id="cal" role="grid" aria-label="Calendarul ultimei luni"></div>
-            <div class="legend">
-              <span><i class="dot worked"></i>Lucrată</span>
-              <span><i class="dot holiday"></i>Sărbătoare legală</span>
-              <span><i class="dot unpaid"></i>Liberă neplătită</span>
-              <span><i class="dot off"></i>Weekend / după plecare</span>
+            <p class="footnote">Atinge o zi lucrată ca s-o marchezi zi liberă neplătită (concediu fără plată, absență). Sărbătorile legale sunt marcate automat și nu intră în zilele lucrătoare ale lunii.</p>
+            <ul class="holiday-list" id="holiday-list"></ul>
             </div>
-          </div>
-          <p class="footnote">Atinge o zi lucrată ca s-o marchezi zi liberă neplătită (concediu fără plată, absență). Sărbătorile legale sunt marcate automat și nu intră în zilele lucrătoare ale lunii.</p>
-          <ul class="holiday-list" id="holiday-list"></ul>
+          </details>
 
           <button class="btn btn-gray reset" id="clear-data" type="button"><svg class="sym"><use href="#i-restart" /></svg>Șterge datele</button>
           <p class="footnote center">Ce completezi se păstrează doar pe acest dispozitiv, ca să nu reiei totul data viitoare. „Șterge datele” le elimină complet.</p>
@@ -229,6 +237,6 @@
       <footer class="foot">Exit · calculator orientativ, fără valoare juridică · nimic nu se trimite pe server, totul se calculează în browser</footer>
     </div>
 
-    <script type="module" src="app.js?v=202612171422"></script>
+    <script type="module" src="app.js?v=202612171424"></script>
   </body>
 </html>

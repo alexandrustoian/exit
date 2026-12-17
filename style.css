@@ -205,6 +205,8 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .fold[open] .fold-chev { transform: rotate(90deg); }
 .fold[open] .fold-head { border-radius: 14px 14px 0 0; box-shadow: inset 0 -0.5px 0 var(--separator); }
 .fold[open] .fold-body .group { border-radius: 0 0 14px 14px; }
+.fold-body .holiday-list { margin-bottom: 2px; }
+.fold .fold-sum { white-space: nowrap; }
 .fold[open] .fold-body { animation: fold-in 0.25s var(--ease); }
 @keyframes fold-in { from { opacity: 0; transform: translateY(-4px); } }
 
