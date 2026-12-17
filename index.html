@@ -41,11 +41,15 @@
               <span class="row-input"><input id="net" type="number" inputmode="decimal" min="0" step="1" placeholder="0" /><span class="unit">lei</span></span>
             </label>
             <label class="row">
+              <span class="row-label">Ziua de salariu <small>ziua lunii în care primești banii</small></span>
+              <span class="row-input"><input id="payday" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="ex. 10" /></span>
+            </label>
+            <label class="row" id="prev-row">
               <span class="row-label">Salariul pe luna trecută nu a fost încă plătit</span>
               <span class="switch"><input id="prevUnpaid" type="checkbox" /><span class="knob"></span></span>
             </label>
           </div>
-          <p class="footnote">Bifează dacă pleci înainte de ziua de salariu și n-ai primit încă banii pe luna anterioară.</p>
+          <p class="footnote" id="payday-note">Dacă pleci înainte de ziua de salariu, banii pe luna trecută nu i-ai primit încă și intră în lichidare. Completează ziua și comutatorul se setează singur.</p>
 
           <!-- Perioadă -->
           <p class="section-title">Perioadă</p>
@@ -122,7 +126,7 @@
                 <strong id="b-final">0</strong>
               </div>
               <div class="line" id="b-prev-row" hidden>
-                <div><span>Salariu pe luna anterioară</span><small>neplătit încă</small></div>
+                <div><span id="b-prev-label">Salariu pe luna anterioară</span><small id="b-prev-detail">neplătit încă</small></div>
                 <strong id="b-prev">0</strong>
               </div>
               <div class="line">

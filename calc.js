@@ -87,7 +87,8 @@ const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
  * @param {number} p.carryDays    zile rămase din anii anteriori
  * @param {number?} p.remainingOverride  dacă e completat, folosim direct aceste zile rămase
  * @param {string[]} p.unpaid     zile libere neplătite din luna finală (chei YYYY-MM-DD)
- * @param {boolean} p.prevUnpaid  salariul pe luna anterioară nu a fost încă plătit
+ * @param {boolean} p.prevUnpaid  salariul pe luna anterioară nu a fost încă plătit (manual)
+ * @param {number?} p.payday     ziua lunii în care se plătește salariul (1–31); dacă e dat, decide automat
  */
 export function compute(p) {
   const y = p.end.getFullYear(), m = p.end.getMonth();
@@ -105,8 +106,24 @@ export function compute(p) {
   }
   const finalMonthPay = monthWorkdays ? (p.net * workedDays) / monthWorkdays : 0;
 
-  // 2) Salariul pe luna anterioară, dacă nu a fost plătit încă
-  const prevMonthPay = p.prevUnpaid ? p.net : 0;
+  // 2) Salariul pe luna anterioară, dacă nu a fost plătit încă.
+  //    Cu ziua de salariu: dacă pleci înainte de ziua de plată din luna plecării, salariul
+  //    pe luna anterioară nu ți-a fost încă plătit și intră în lichidare.
+  const pm = new Date(y, m - 1, 1, 12);
+  const prevStart = day(pm.getFullYear(), pm.getMonth(), 1);
+  const prevEnd = day(pm.getFullYear(), pm.getMonth(), daysInMonth(pm.getFullYear(), pm.getMonth()));
+  const workedPrevMonth = !p.start || p.start <= prevEnd;
+  const paydayValid = Number.isInteger(p.payday) && p.payday >= 1 && p.payday <= 31;
+  const paydayThisMonth = paydayValid ? Math.min(p.payday, daysInMonth(y, m)) : null;
+  const prevAuto = paydayValid;
+  const prevOwed = workedPrevMonth && (paydayValid ? p.end.getDate() < paydayThisMonth : !!p.prevUnpaid);
+  let prevMonthPay = 0, prevWorked = 0, prevWorkdays = 0;
+  if (prevOwed) {
+    prevWorkdays = workdaysInMonth(pm.getFullYear(), pm.getMonth());
+    const pFrom = p.start && p.start > prevStart ? p.start : prevStart;
+    prevWorked = workdaysBetween(pFrom, prevEnd);
+    prevMonthPay = (p.net * prevWorked) / prevWorkdays;
+  }
 
   // 3) Concediul cuvenit pe anul încetării, proporțional cu perioada lucrată
   const yearStart = day(y, 0, 1);
@@ -131,7 +148,8 @@ export function compute(p) {
 
   return {
     monthWorkdays, workedDays, unpaidDays, finalMonthPay,
-    prevMonthPay,
+    prevMonthPay, prevOwed, prevAuto, prevWorked, prevWorkdays, paydayThisMonth,
+    prevMonth: { y: pm.getFullYear(), m: pm.getMonth() },
     calendarDaysWorked, daysInYear, accruedExact, accrued,
     computedRemaining, remaining, useOverride,
     months, totalWorkdays3, dailyRate, leavePay,

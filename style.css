@@ -111,6 +111,10 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 }
 .switch input:checked + .knob { background: var(--green); }
 .switch input:checked + .knob::after { transform: translateX(20px); }
+.row.auto { cursor: default; }
+.row.auto .row-label { color: var(--label-2); }
+.switch input:disabled { cursor: default; }
+.switch input:disabled + .knob { opacity: 0.6; }
 .switch input:focus-visible + .knob { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 2px; }
 
 /* Control segmentat */
