@@ -101,31 +101,20 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .row input[type='date'] { min-width: 140px; color: var(--blue); }
 .row input:focus { color: var(--blue); }
 .row input::placeholder { color: var(--label-3); }
-.row select {
-  border: 0; background: transparent; color: var(--blue); font-size: 17px; text-align: right; text-align-last: right;
-  padding: 6px 0; cursor: pointer; outline: none; max-width: 210px;
+/* Meniu derulant ca pop-up button din iOS: pastilă gri cu valoarea și săgeți sus-jos */
+.select-pill {
+  position: relative; display: inline-flex; align-items: center; border-radius: 9px; background: var(--fill);
+  transition: background 0.15s;
 }
-.row select option { color: var(--label); background: var(--bg-2); }
-/* Dată în formatul zz.ll.aaaa, cu un buton de calendar (câmpul nativ e invizibil, întins peste buton) */
-.date-field { gap: 4px; }
-.row input.date-text {
-  width: 118px; border: 0; background: transparent; color: var(--blue); text-align: right; font-size: 17px;
-  font-variant-numeric: tabular-nums; padding: 6px 0; outline: none;
+.select-pill:hover { background: color-mix(in srgb, var(--fill) 100%, var(--label) 6%); }
+.select-pill:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 40%, transparent); }
+.select-pill select {
+  -webkit-appearance: none; appearance: none; border: 0; outline: none; background: transparent;
+  color: var(--label); font-size: 15px; font-weight: 500; line-height: 1.2;
+  padding: 7px 30px 7px 12px; cursor: pointer; max-width: 230px; text-overflow: ellipsis;
 }
-.row input.date-text::placeholder { color: var(--label-3); }
-.row input.date-text[aria-invalid='true'] { color: var(--red); }
-.cal-btn {
-  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
-  color: var(--blue); font-size: 19px; overflow: hidden; transition: background 0.15s;
-}
-.cal-btn:hover { background: color-mix(in srgb, var(--blue) 12%, transparent); }
-.cal-btn input.native-date {
-  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
-  opacity: 0; cursor: pointer; font-size: 16px; color: transparent; background: transparent;
-}
-.cal-btn input.native-date::-webkit-calendar-picker-indicator {
-  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer;
-}
+.select-pill select option { color: var(--label); background: var(--bg-2); }
+.select-pill .sym { position: absolute; right: 9px; font-size: 13px; color: var(--label-2); pointer-events: none; }
 .unit { color: var(--label-2); font-size: 15px; }
 .row:has(input:focus) { background: color-mix(in srgb, var(--blue) 6%, var(--bg-2)); }
 .footnote { margin: 7px 16px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
