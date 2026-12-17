@@ -191,7 +191,7 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .btn:active { transform: scale(0.96); }
 .btn-gray { background: var(--fill); color: var(--blue); }
 .btn-gray:hover { background: color-mix(in srgb, var(--fill) 100%, var(--label) 6%); }
-.reset { width: 100%; margin-top: 24px; }
+#clear-data { width: 100%; margin-top: 24px; }
 
 /* ---------- Rezultat ---------- */
 .result-wrap { position: sticky; top: 20px; animation: rise 0.5s var(--ease) 0.1s backwards; }

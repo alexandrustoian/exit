@@ -246,9 +246,9 @@ document.querySelectorAll('#salary-mode button').forEach((b) =>
 document.querySelectorAll('#leave-mode button').forEach((b) =>
   b.addEventListener('click', () => { state.leaveMode = b.dataset.mode; update(); }),
 );
-$('reset').addEventListener('click', () => {
+$('clear-data').addEventListener('click', () => {
   try { localStorage.removeItem(STORE); } catch {}
-  $('form').reset();
+  HTMLFormElement.prototype.reset.call($('form'));
   state.unpaid.clear(); state.leaveMode = 'calc'; state.salaryType = 'net';
   const t = new Date();
   $('end').value = key(day(t.getFullYear(), t.getMonth(), t.getDate()));
