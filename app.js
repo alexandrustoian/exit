@@ -194,6 +194,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   save();
 
   const ready = net > 0 && end;
+  $('print').hidden = $('print-hint').hidden = !(net > 0 && end);
   $('breakdown').hidden = $('stats').hidden = $('how').hidden = $('mobile-total').hidden = $('tax-box').hidden = $('gross-line').hidden = !ready;
   if (!ready) {
     $('total').textContent = '—';
@@ -303,6 +304,53 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   );
   $('how-list').innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
 }
+
+// ---------- PDF / printare ----------
+function buildPrintSummary() {
+  const v = (id) => $(id).value;
+  const isGross = state.salaryType === 'gross';
+  const payMode = { next: 'luna trecută', same: 'luna curentă', period: 'perioada dintre salarii' }[v('paymonth')];
+  const rows = [
+    [isGross ? 'Salariu brut lunar' : 'Salariu net lunar', `${lei.format(toNum(v('net')) || 0)} lei`],
+    ['Echivalent', $('salary-hint').textContent.replace('≈ ', '≈ ')],
+    ['Ziua de salariu', v('payday') ? `${v('payday')} (se plătește ${payMode})` : 'necompletată'],
+    ['Salariul pe luna trecută restant', $('prevUnpaid').checked ? 'da' : 'nu'],
+    ['Persoane în întreținere', v('dependents') || '0'],
+    ['Copii înscriși la școală', v('kids') || '0'],
+    ['Sub 26 de ani', $('under26').checked ? 'da' : 'nu'],
+    ['Data angajării', $('start-text').value || '—'],
+    ['Ultima zi de contract', $('end-text').value || '—'],
+  ];
+  if (state.leaveMode === 'direct') rows.push(['Zile de concediu rămase', v('remaining') || '0']);
+  else rows.push(['Zile de concediu pe an', v('annual') || '0'], ['Zile luate în anul curent', v('taken') || '0'], ['Zile reportate din anii trecuți', v('carry') || '0']);
+  const unpaid = [...state.unpaid].sort().map((k) => shortDate(parseDate(k)));
+  rows.push(['Zile libere neplătite marcate', unpaid.length ? unpaid.join(', ') : 'niciuna']);
+
+  const box = $('print-summary');
+  box.textContent = '';
+  const meta = document.createElement('p');
+  meta.className = 'meta';
+  meta.textContent = `Calcul generat pe ${new Date().toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })}. Estimare orientativă, fără valoare juridică.`;
+  const h = document.createElement('h2'); h.textContent = 'Datele introduse';
+  const table = document.createElement('table');
+  for (const [k, val] of rows) {
+    const tr = table.insertRow();
+    tr.insertCell().textContent = k;
+    tr.insertCell().textContent = val;
+  }
+  box.append(meta, h, table);
+}
+let howWasOpen = false;
+addEventListener('beforeprint', () => {
+  buildPrintSummary();
+  howWasOpen = $('how').open;
+  $('how').open = true;
+});
+addEventListener('afterprint', () => { $('how').open = howWasOpen; });
+$('print').addEventListener('click', () => {
+  try { window.print(); }
+  catch { $('print-hint').textContent = 'Printarea nu e disponibilă aici. Deschide site-ul direct în browser.'; }
+});
 
 // ---------- Evenimente ----------
 // la click sau Tab într-o căsuță cu cifre, se selectează tot, ca ce scrii să înlocuiască valoarea veche

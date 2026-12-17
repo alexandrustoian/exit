@@ -275,6 +275,45 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
   .page { padding-bottom: 96px; }
 }
 
+.btn-filled { background: var(--blue); color: #fff; }
+.btn-filled:hover { filter: brightness(1.08); }
+.print-btn { width: 100%; margin-top: 16px; }
+.print-hint { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--label-2); }
+.print-only { display: none; }
+
+/* ---------- PDF / printare ---------- */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  :root { color-scheme: light; }
+  html, body { background: #fff !important; color: #000; font-size: 11pt; }
+  * { animation: none !important; transition: none !important; box-shadow: none !important; }
+  .form, .privacy, .mobile-total, .print-btn, .print-hint, .how-calc summary, .subtitle { display: none !important; }
+  .page { width: 100%; padding: 0; }
+  .top { margin: 0 0 4mm; text-align: left; }
+  h1 { font-size: 22pt; }
+  .layout { display: block; max-width: none; margin: 0; }
+  .result-wrap { position: static; }
+  .result { padding: 0; border-radius: 0; background: none; }
+  .result .caption, .result .center { text-align: left; }
+  .final-score { text-align: left; font-size: 30pt; color: #000; }
+  .breakdown, .stat-grid div, .disclaimer { background: #f2f2f7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .breakdown, .stat-grid, .line { break-inside: avoid; }
+  .how-calc { border: 0; padding: 0; break-inside: avoid; }
+  .how-calc > ol { display: block !important; }
+  .how-calc::before { content: 'Cum am calculat'; display: block; margin: 5mm 0 2mm; font-weight: 700; font-size: 12pt; }
+  .how-calc ol { color: #333; font-size: 10pt; }
+  .legal { break-inside: avoid; }
+  .how-list, .disclaimer { color: #333; }
+  .print-only { display: block; margin: 0 0 5mm; }
+  .print-only h2 { margin: 0 0 2mm; font-size: 12pt; }
+  .print-only table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  .print-only td { padding: 1.3mm 0; border-bottom: 0.5px solid #ccc; vertical-align: top; }
+  .print-only td:last-child { text-align: right; font-weight: 600; }
+  .print-only .meta { margin: 0 0 4mm; color: #555; font-size: 9.5pt; }
+  .page { display: flex; flex-direction: column; }
+  .top { order: 0; } .print-only { order: 1; } .layout { order: 2; } .foot { order: 3; margin-top: 6mm; color: #777; }
+}
+
 .foot { margin-top: 36px; text-align: center; font-size: 13px; color: var(--label-3); }
 
 @media (max-width: 520px) {
