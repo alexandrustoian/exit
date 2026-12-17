@@ -331,6 +331,8 @@ h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; lin
 .stat-grid div { background: var(--bg-3); border-radius: 14px; padding: 12px 6px; text-align: center; }
 .stat-grid span { display: block; font: 700 21px/1.2 var(--font-rounded); font-variant-numeric: tabular-nums; }
 .stat-grid small { color: var(--label-2); font-size: 12px; }
+.stat-grid small { display: block; }
+.stat-grid .gross-sub { font-size: 11px; color: var(--label-3); margin-top: 1px; }
 
 .how-calc { border-top: 0.5px solid var(--separator); padding-top: 12px; }
 .how-calc summary { cursor: pointer; color: var(--accent); font-size: 16px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }

@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171430';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171433';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
@@ -403,6 +403,7 @@ document.querySelectorAll('#leave-mode button').forEach((b) => b.setAttribute('a
   $('s-worked').textContent = r.workedDays;
   $('s-leave').textContent = num1.format(r.remaining);
   $('s-rate').textContent = Math.round(r.dailyRate).toLocaleString('ro-RO');
+  $('s-rate-gross').textContent = `brut ${Math.round(r.dailyRateGross).toLocaleString('ro-RO')}`;
   const ft = r.finalTaxes;
   const endMonth = end.toLocaleDateString('ro-RO', { month: 'long' });
 
