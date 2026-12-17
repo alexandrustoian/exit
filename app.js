@@ -1,4 +1,4 @@
-import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171433';
+import { compute, day, key, daysInMonth, isWeekend, holidayName, legalHolidays } from './calc.js?v=202612171435';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'exit-calculator-v1';
